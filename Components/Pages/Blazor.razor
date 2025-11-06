@@ -1,0 +1,48 @@
+@page "/blazor"
+@using DotNet10Presentation.Models
+@using DotNet10Presentation.Components.Shared
+
+<PageTitle>Blazor - .NET 10 Revealed</PageTitle>
+
+<div class="section-page">
+    <div class="section-hero">
+        <div class="section-hero-content">
+            <div class="section-icon-large">⚡</div>
+            <h1>Blazor Features</h1>
+            <p>Enhanced web UI with latest Blazor improvements</p>
+        </div>
+    </div>
+
+    <div class="section-content">
+        <div class="container">
+            @foreach (var feature in features)
+            {
+                <FeatureCard Feature="@feature" />
+            }
+
+            @if (!features.Any())
+            {
+                <div class="placeholder-content">
+                    <h2>🚧 Content Coming Soon</h2>
+                    <p>This section will be filled with Blazor features announced during .NET Conf 2025.</p>
+                    <p>Expected topics:</p>
+                    <ul>
+                        <li>Rendering improvements</li>
+                        <li>Component enhancements</li>
+                        <li>State management updates</li>
+                        <li>Performance optimizations</li>
+                    </ul>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Feature> features = new();
+
+    protected override void OnInitialized()
+    {
+        // TODO: Add Blazor features after .NET Conf announcement
+    }
+}

@@ -1,0 +1,184 @@
+.hero-section {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #2D2D2D 0%, #1A1A1A 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -10%;
+    transform: translateY(-50%);
+    width: 60%;
+    height: 80%;
+    background-image: url('/images/ucp-bg-dark.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.08;
+    filter: blur(1px);
+}
+
+.hero-content {
+    text-align: center;
+    color: white;
+    z-index: 1;
+    padding: 2rem;
+    max-width: 900px;
+}
+
+.hero-logo {
+    margin-bottom: 2rem;
+}
+
+.hero-ucp-logo {
+    width: 200px;
+    height: auto;
+    filter: brightness(0) invert(1);
+}
+
+.hero-title {
+    font-size: 4.5rem;
+    font-weight: 900;
+    margin: 0 0 2rem 0;
+    background: linear-gradient(135deg, #F7A800 0%, #FFB92E 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+}
+
+.hero-subtitle {
+    font-size: 1.25rem;
+    line-height: 1.6;
+    color: #CCCCCC;
+    margin-bottom: 2rem;
+}
+
+.hero-subtitle p {
+    margin: 0.5rem 0;
+}
+
+.hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.tag {
+    background-color: rgba(247, 168, 0, 0.1);
+    color: #F7A800;
+    padding: 0.5rem 1.25rem;
+    border-radius: 2rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: 2px solid rgba(247, 168, 0, 0.3);
+}
+
+.sections-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    padding: 4rem 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    background-color: #1A1A1A;
+}
+
+.section-card {
+    background: #252525;
+    border-radius: 1.5rem;
+    padding: 2.5rem;
+    text-align: center;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    text-decoration: none;
+    color: #FFFFFF;
+    border: 1px solid rgba(247, 168, 0, 0.1);
+}
+
+.section-card:hover {
+    transform: translateY(-12px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(247, 168, 0, 0.4);
+    border-color: rgba(247, 168, 0, 0.5);
+}
+
+.section-card-highlight {
+    background: linear-gradient(135deg, #F7A800 0%, #FFB92E 100%);
+    color: #2D2D2D;
+}
+
+.section-card-highlight:hover {
+    background: linear-gradient(135deg, #FFB92E 0%, #F7A800 100%);
+}
+
+.section-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+}
+
+.section-card h3 {
+    font-size: 1.75rem;
+    margin: 1rem 0 0.5rem 0;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.section-card p {
+    font-size: 1rem;
+    margin: 0;
+    color: #CCCCCC;
+}
+
+.section-card-highlight p {
+    color: #1A1A1A;
+}
+
+.section-card-highlight h3 {
+    color: #1A1A1A;
+}
+
+.conference-info {
+    text-align: center;
+    padding: 3rem 2rem;
+    background-color: #252525;
+    border-top: 1px solid rgba(247, 168, 0, 0.1);
+}
+
+.conference-info h2 {
+    color: #F7A800;
+    font-size: 2rem;
+    margin: 0 0 1rem 0;
+}
+
+.conference-info p {
+    color: #CCCCCC;
+    font-size: 1.125rem;
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.5rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1rem;
+    }
+
+    .sections-grid {
+        grid-template-columns: 1fr;
+        padding: 2rem 1rem;
+    }
+
+    .hero-ucp-logo {
+        width: 120px;
+    }
+}

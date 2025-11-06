@@ -1,0 +1,41 @@
+@using DotNet10Presentation.Models
+
+<div class="feature-card @(Feature.IsNew ? "feature-new" : "")">
+    @if (Feature.IsNew)
+    {
+        <div class="new-badge">✨ NEW in .NET 10</div>
+    }
+
+    <h3 class="feature-title">@Feature.Title</h3>
+
+    <p class="feature-description">@Feature.Description</p>
+
+    @if (Feature.Highlights.Any())
+    {
+        <ul class="feature-highlights">
+            @foreach (var highlight in Feature.Highlights)
+            {
+                <li>@highlight</li>
+            }
+        </ul>
+    }
+
+    @if (Feature.CodeSamples.Any())
+    {
+        <div class="feature-code-samples">
+            @foreach (var sample in Feature.CodeSamples)
+            {
+                <CodeBlock
+                    Code="@sample.Code"
+                    Language="@sample.Language"
+                    Label="@sample.Label"
+                    FileName="@sample.FileName" />
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Feature Feature { get; set; } = null!;
+}

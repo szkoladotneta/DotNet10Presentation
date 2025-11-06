@@ -1,0 +1,118 @@
+@using DotNet10Presentation.Services
+@using DotNet10Presentation.Models
+@inject CodeExecutionService CodeExecutionService
+@rendermode InteractiveServer
+
+@if (IsVisible)
+{
+    <div class="playground-modal-backdrop" @onclick="Close">
+        <div class="playground-modal-content" @onclick:stopPropagation="true">
+            <div class="playground-modal-header">
+                <h2>🎮 Code Playground</h2>
+                <button class="btn-close-modal" @onclick="Close">✕</button>
+            </div>
+
+            <div class="playground-modal-body">
+                <div class="playground-editor-panel">
+                    <div class="playground-editor-header">
+                        <span>📝 Editor</span>
+                        <button class="btn-run-modal" @onclick="ExecuteCode" disabled="@isExecuting">
+                            @if (isExecuting)
+                            {
+                                <span>⏳ Running...</span>
+                            }
+                            else
+                            {
+                                <span>▶️ Run Code</span>
+                            }
+                        </button>
+                    </div>
+                    <textarea
+                        class="playground-modal-editor"
+                        @bind="currentCode"
+                        spellcheck="false"></textarea>
+                </div>
+
+                <div class="playground-output-panel">
+                    <div class="playground-output-header">📤 Output</div>
+                    <div class="playground-output-content">
+                        @if (executionResult != null)
+                        {
+                            @if (executionResult.Success)
+                            {
+                                <div class="output-success-modal">
+                                    <pre>@executionResult.Output</pre>
+                                </div>
+                                <div class="execution-time-modal">⏱️ Executed in @executionResult.ExecutionTime.TotalMilliseconds.ToString("F2")ms</div>
+                            }
+                            else
+                            {
+                                <div class="output-error-modal">
+                                    <strong>❌ Error:</strong>
+                                    <pre>@executionResult.Error</pre>
+                                </div>
+                                <div class="execution-time-modal">⏱️ Failed in @executionResult.ExecutionTime.TotalMilliseconds.ToString("F2")ms</div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="output-placeholder">
+                                Click "Run Code" to execute your code...
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public bool IsVisible { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsVisibleChanged { get; set; }
+
+    [Parameter, EditorRequired]
+    public string InitialCode { get; set; } = string.Empty;
+
+    private string currentCode = string.Empty;
+    private ExecutionResult? executionResult;
+    private bool isExecuting = false;
+
+    protected override void OnParametersSet()
+    {
+        if (IsVisible && string.IsNullOrEmpty(currentCode))
+        {
+            currentCode = InitialCode;
+        }
+    }
+
+    private async Task Close()
+    {
+        IsVisible = false;
+        await IsVisibleChanged.InvokeAsync(IsVisible);
+    }
+
+    private async Task ExecuteCode()
+    {
+        if (string.IsNullOrWhiteSpace(currentCode))
+        {
+            return;
+        }
+
+        isExecuting = true;
+        executionResult = null;
+        StateHasChanged();
+
+        try
+        {
+            executionResult = await CodeExecutionService.ExecuteAsync(currentCode);
+        }
+        finally
+        {
+            isExecuting = false;
+        }
+    }
+}

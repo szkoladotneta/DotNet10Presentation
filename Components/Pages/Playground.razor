@@ -1,0 +1,209 @@
+@page "/playground"
+@using DotNet10Presentation.Services
+@using DotNet10Presentation.Models
+@inject CodeExecutionService CodeExecutionService
+@rendermode InteractiveServer
+
+<PageTitle>Code Playground - .NET 10 Revealed</PageTitle>
+
+<div class="playground-container">
+    <div class="playground-header">
+        <h1>🎮 Code Playground</h1>
+        <p>Try C# code live in your browser powered by Roslyn</p>
+    </div>
+
+    <div class="playground-content">
+        <div class="editor-panel">
+            <div class="panel-header">
+                <h3>Editor</h3>
+                <div class="toolbar">
+                    <button class="btn btn-primary" @onclick="ExecuteCode" disabled="@isExecuting">
+                        @if (isExecuting)
+                        {
+                            <span>⏳ Running...</span>
+                        }
+                        else
+                        {
+                            <span>▶️ Run</span>
+                        }
+                    </button>
+                    <button class="btn btn-secondary" @onclick="ClearCode">🗑️ Clear</button>
+                </div>
+            </div>
+            <div class="editor-area">
+                <textarea
+                    class="code-editor"
+                    @bind="code"
+                    placeholder="// Write your C# code here...&#10;Console.WriteLine(&quot;Hello, .NET 10!&quot;);"
+                    spellcheck="false"></textarea>
+            </div>
+        </div>
+
+        <div class="output-panel">
+            <div class="panel-header">
+                <h3>Output</h3>
+                @if (executionResult != null && executionResult.ExecutionTime.TotalMilliseconds > 0)
+                {
+                    <span class="execution-time">⏱️ @executionResult.ExecutionTime.TotalMilliseconds.ToString("F2")ms</span>
+                }
+            </div>
+            <div class="output-area">
+                @if (executionResult == null)
+                {
+                    <div class="output-empty">
+                        <p>👈 Write code and click Run to see results</p>
+                    </div>
+                }
+                else if (executionResult.Success)
+                {
+                    <div class="output-success">
+                        <pre>@executionResult.Output</pre>
+                    </div>
+                }
+                else
+                {
+                    <div class="output-error">
+                        <strong>❌ Error:</strong>
+                        <pre>@executionResult.Error</pre>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="playground-examples">
+        <h3>Quick Examples</h3>
+        <div class="examples-grid">
+            <button class="example-btn" @onclick='() => LoadExample("Hello World")'>
+                <strong>Hello World</strong>
+                <span>Basic output</span>
+            </button>
+            <button class="example-btn" @onclick='() => LoadExample("LINQ")'>
+                <strong>LINQ Query</strong>
+                <span>Filter and project</span>
+            </button>
+            <button class="example-btn" @onclick='() => LoadExample("Collections")'>
+                <strong>Collections</strong>
+                <span>Lists and arrays</span>
+            </button>
+            <button class="example-btn" @onclick='() => LoadExample("Async")'>
+                <strong>Async/Await</strong>
+                <span>Asynchronous code</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string code = @"// Welcome to .NET 10 Code Playground!
+// Write your C# code here and click Run
+
+var numbers = new[] { 1, 2, 3, 4, 5 };
+var doubled = numbers.Select(n => n * 2);
+
+foreach (var num in doubled)
+{
+    Console.WriteLine($""Number: {num}"");
+}
+
+Console.WriteLine($""Sum: {doubled.Sum()}"");";
+
+    private ExecutionResult? executionResult;
+    private bool isExecuting = false;
+
+    private async Task ExecuteCode()
+    {
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            executionResult = new ExecutionResult
+            {
+                Success = false,
+                Error = "Please enter some code to execute."
+            };
+            return;
+        }
+
+        isExecuting = true;
+        executionResult = null;
+        StateHasChanged();
+
+        try
+        {
+            executionResult = await CodeExecutionService.ExecuteAsync(code);
+        }
+        finally
+        {
+            isExecuting = false;
+        }
+    }
+
+    private void ClearCode()
+    {
+        code = string.Empty;
+        executionResult = null;
+    }
+
+    private void LoadExample(string exampleName)
+    {
+        code = exampleName switch
+        {
+            "Hello World" => @"// Simple Hello World
+Console.WriteLine(""Hello, .NET 10!"");
+Console.WriteLine(""Update Conference Prague 2025"");
+
+var name = ""Developer"";
+Console.WriteLine($""Welcome, {name}!"");",
+
+            "LINQ" => @"// LINQ Query Example
+var numbers = Enumerable.Range(1, 20);
+
+var evenNumbers = numbers
+    .Where(n => n % 2 == 0)
+    .Select(n => new { Number = n, Square = n * n });
+
+foreach (var item in evenNumbers)
+{
+    Console.WriteLine($""{item.Number} squared is {item.Square}"");
+}",
+
+            "Collections" => @"// Collections Example
+var names = new List<string> { ""Alice"", ""Bob"", ""Charlie"", ""David"" };
+
+names.Add(""Eve"");
+
+Console.WriteLine(""Names:"");
+foreach (var name in names)
+{
+    Console.WriteLine($""- {name}"");
+}
+
+Console.WriteLine($""\nTotal count: {names.Count}"");
+Console.WriteLine($""First name: {names.First()}"");
+Console.WriteLine($""Last name: {names.Last()}"");",
+
+            "Async" => @"// Async/Await Example
+await Task.Delay(100);
+Console.WriteLine(""Starting async operations..."");
+
+var tasks = Enumerable.Range(1, 3)
+    .Select(async i =>
+    {
+        await Task.Delay(50 * i);
+        return $""Task {i} completed"";
+    });
+
+var results = await Task.WhenAll(tasks);
+
+foreach (var result in results)
+{
+    Console.WriteLine(result);
+}
+
+Console.WriteLine(""All tasks completed!"");",
+
+            _ => code
+        };
+
+        executionResult = null;
+    }
+}

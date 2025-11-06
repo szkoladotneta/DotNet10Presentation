@@ -1,0 +1,84 @@
+/* Shared styles for all section pages */
+
+.section-page {
+    min-height: 100vh;
+    background-color: #F5F5F5;
+}
+
+.section-hero {
+    background: linear-gradient(135deg, #2D2D2D 0%, #1A1A1A 100%);
+    color: white;
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.section-hero-content {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.section-icon-large {
+    font-size: 5rem;
+    margin-bottom: 1rem;
+}
+
+.section-hero h1 {
+    font-size: 3.5rem;
+    font-weight: 900;
+    margin: 0 0 1rem 0;
+    background: linear-gradient(135deg, #F7A800 0%, #FFB92E 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.section-hero p {
+    font-size: 1.25rem;
+    color: #CCCCCC;
+    margin: 0;
+}
+
+.section-content {
+    padding: 3rem 0;
+}
+
+.placeholder-content {
+    background: white;
+    border-radius: 1rem;
+    padding: 3rem;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.placeholder-content h2 {
+    color: #F7A800;
+    font-size: 2rem;
+    margin: 0 0 1rem 0;
+}
+
+.placeholder-content p {
+    color: #666666;
+    font-size: 1.125rem;
+    margin: 0.5rem 0;
+}
+
+.placeholder-content ul {
+    text-align: left;
+    max-width: 500px;
+    margin: 1.5rem auto 0;
+    color: #2D2D2D;
+}
+
+.placeholder-content li {
+    margin-bottom: 0.75rem;
+}
+
+@media (max-width: 768px) {
+    .section-hero h1 {
+        font-size: 2.5rem;
+    }
+
+    .section-icon-large {
+        font-size: 3.5rem;
+    }
+}

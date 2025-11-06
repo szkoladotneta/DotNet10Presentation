@@ -1,0 +1,94 @@
+@using DotNet10Presentation.Services
+@using DotNet10Presentation.Models
+@inject CodeExecutionService CodeExecutionService
+@inject PlaygroundModalService ModalService
+@rendermode InteractiveServer
+
+<div class="inline-playground">
+    <div class="inline-playground-header">
+        <h4>🎮 Try it yourself</h4>
+        <div class="playground-buttons">
+            <button class="btn-fullscreen" @onclick="OpenFullscreen" title="Open in fullscreen">
+                ⛶
+            </button>
+            <button class="btn-run" @onclick="ExecuteCode" disabled="@isExecuting">
+                @if (isExecuting)
+                {
+                    <span>⏳ Running...</span>
+                }
+                else
+                {
+                    <span>▶️ Run Code</span>
+                }
+            </button>
+        </div>
+    </div>
+
+    <div class="inline-playground-editor">
+        <textarea
+            class="inline-code-editor"
+            @bind="currentCode"
+            spellcheck="false"></textarea>
+    </div>
+
+    @if (executionResult != null)
+    {
+        <div class="inline-playground-output">
+            <div class="output-header">Output:</div>
+            @if (executionResult.Success)
+            {
+                <div class="output-success">
+                    <pre>@executionResult.Output</pre>
+                </div>
+            }
+            else
+            {
+                <div class="output-error">
+                    <strong>❌ Error:</strong>
+                    <pre>@executionResult.Error</pre>
+                </div>
+            }
+            <div class="execution-time">⏱️ Executed in @executionResult.ExecutionTime.TotalMilliseconds.ToString("F2")ms</div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string InitialCode { get; set; } = string.Empty;
+
+    private string currentCode = string.Empty;
+    private ExecutionResult? executionResult;
+    private bool isExecuting = false;
+
+    protected override void OnInitialized()
+    {
+        currentCode = InitialCode;
+    }
+
+    private async Task ExecuteCode()
+    {
+        if (string.IsNullOrWhiteSpace(currentCode))
+        {
+            return;
+        }
+
+        isExecuting = true;
+        executionResult = null;
+        StateHasChanged();
+
+        try
+        {
+            executionResult = await CodeExecutionService.ExecuteAsync(currentCode);
+        }
+        finally
+        {
+            isExecuting = false;
+        }
+    }
+
+    private void OpenFullscreen()
+    {
+        ModalService.OpenModal(currentCode);
+    }
+}

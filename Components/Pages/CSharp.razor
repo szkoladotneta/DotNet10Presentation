@@ -1,0 +1,226 @@
+@page "/csharp"
+@using DotNet10Presentation.Models
+@using DotNet10Presentation.Components.Shared
+@using DotNet10Presentation.Components.Sections.CSharp
+
+<PageTitle>C# 14 - .NET 10 Revealed</PageTitle>
+
+<div class="section-page">
+    <div class="section-hero">
+        <div class="section-hero-content">
+            <div class="section-icon-large">🔷</div>
+            <h1>C# 14 Features</h1>
+            <p>Explore the latest language features and improvements in C# 14</p>
+        </div>
+    </div>
+
+    <div class="section-content">
+        <div class="container">
+            @if (features.Any())
+            {
+                <div class="features-intro">
+                    <p class="intro-text">
+                        C# 14 brings powerful new features that enhance developer productivity,
+                        reduce boilerplate code, and improve performance. Try out each feature
+                        with the interactive code playgrounds below!
+                    </p>
+                </div>
+
+                @foreach (var feature in features)
+                {
+                    <CSharpFeatureCard Feature="@feature" />
+                }
+            }
+            else
+            {
+                <div class="placeholder-content">
+                    <h2>🚧 Content Coming Soon</h2>
+                    <p>This section will be filled with C# 14 features announced during .NET Conf 2025.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Feature> features = new();
+
+    protected override void OnInitialized()
+    {
+        features = new List<Feature>
+        {
+            new Feature
+            {
+                Id = "field-keyword",
+                Title = "The 'field' Keyword",
+                Description = "Simplifies property backing field declaration and reduces boilerplate code. The new 'field' keyword provides automatic backing field generation.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "Reduce boilerplate code significantly",
+                    "Automatic backing field generation",
+                    "Simplified property validation",
+                    "Cleaner and more maintainable code"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "Before C# 14",
+                        Code = @"private string _message;
+public string Message
+{
+    get => _message;
+    set => _message = value ??
+        throw new ArgumentNullException(nameof(value));
+}"
+                    },
+                    new CodeSample
+                    {
+                        Label = "C# 14",
+                        Code = @"public string Message
+{
+    get;
+    set => field = value ??
+        throw new ArgumentNullException(nameof(value));
+}"
+                    }
+                }
+            },
+            new Feature
+            {
+                Id = "extension-members",
+                Title = "Extension Members",
+                Description = "Enables declaring extension properties, methods, and static extensions for types without modifying the original source code. Extension members provide a more organized way to add functionality to existing types.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "Extend types without modifying source",
+                    "Add static and instance-level extensions",
+                    "Support for properties and methods",
+                    "Create fluent interfaces easily"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "Before C# 14 (Traditional)",
+                        Code = @"// Traditional extension methods
+public class Person
+{
+    public string Name { get; set; }
+    public int Age { get; set; }
+}
+
+public static class PersonExtensions
+{
+    public static bool IsAdult(this Person person)
+    {
+        return person.Age >= 18;
+    }
+
+    public static string GetGreeting(this Person person)
+    {
+        return $""Hello, I'm {person.Name} and I'm {person.Age} years old."";
+    }
+
+    public static Person CelebrateBirthday(this Person person)
+    {
+        person.Age++;
+        return person;
+    }
+}"
+                    },
+                    new CodeSample
+                    {
+                        Label = "C# 14 Extension Members (Preview)",
+                        Code = @"// C# 14 Extension Members - More organized syntax
+// Note: Requires C# 14 preview features
+public class Person
+{
+    public string Name { get; set; }
+    public int Age { get; set; }
+}
+
+public static class PersonExtensions
+{
+    // Extension property (cleaner syntax)
+    public static bool IsAdult(this Person person) => person.Age >= 18;
+
+    // Extension methods with fluent interface
+    public static string GetGreeting(this Person person) =>
+        $""Hello, I'm {person.Name} and I'm {person.Age} years old."";
+
+    public static Person CelebrateBirthday(this Person person)
+    {
+        person.Age++;
+        return person;
+    }
+}"
+                    }
+                }
+            },
+            new Feature
+            {
+                Id = "implicit-span",
+                Title = "Implicit Span Conversions",
+                Description = "Enhanced support for Span<T> and ReadOnlySpan<T> with more natural programming and better type inference.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "Improved performance in memory operations",
+                    "More natural programming with span types",
+                    "Better type inference",
+                    "Low-allocation scenarios"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "C# 14",
+                        Code = @"// More natural span usage
+ReadOnlySpan<int> numbers = [1, 2, 3, 4, 5];
+
+// Implicit conversions
+Span<char> chars = ""Hello"";
+
+Console.WriteLine($""Numbers: {numbers.Length}"");
+Console.WriteLine($""Chars: {chars.Length}"");"
+                    }
+                }
+            },
+            new Feature
+            {
+                Id = "unbound-generic-nameof",
+                Title = "Unbound Generic Types in nameof",
+                Description = "Support for nameof() with unbound generic types, making reflection scenarios more flexible and straightforward.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "More flexible type name retrieval",
+                    "Simplified reflection scenarios",
+                    "Better compile-time safety",
+                    "Cleaner generic type handling"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "Before C# 14",
+                        Code = @"// Required a concrete type
+var name = nameof(List<int>); // ""List`1"""
+                    },
+                    new CodeSample
+                    {
+                        Label = "C# 14",
+                        Code = @"// Can use unbound generic
+var name = nameof(List<>); // ""List`1""
+
+// Works with multiple type parameters
+var dictName = nameof(Dictionary<,>);"
+                    }
+                }
+            }
+        };
+    }
+}

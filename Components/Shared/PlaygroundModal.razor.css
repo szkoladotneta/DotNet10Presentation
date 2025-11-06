@@ -1,0 +1,193 @@
+.playground-modal-backdrop {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999 !important;
+    backdrop-filter: blur(4px);
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.playground-modal-content {
+    width: 95vw;
+    height: 95vh;
+    background: #1A1A1A;
+    border-radius: 1rem;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    border: 2px solid rgba(247, 168, 0, 0.3);
+}
+
+.playground-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 2rem;
+    border-bottom: 2px solid rgba(247, 168, 0, 0.2);
+    background: linear-gradient(135deg, rgba(247, 168, 0, 0.1) 0%, rgba(247, 168, 0, 0.05) 100%);
+}
+
+.playground-modal-header h2 {
+    margin: 0;
+    color: #F7A800;
+    font-size: 1.75rem;
+}
+
+.btn-close-modal {
+    background: transparent;
+    border: 2px solid rgba(247, 168, 0, 0.3);
+    color: #F7A800;
+    font-size: 2rem;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+}
+
+.btn-close-modal:hover {
+    background: rgba(247, 168, 0, 0.1);
+    border-color: #F7A800;
+    transform: scale(1.1);
+}
+
+.playground-modal-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    padding: 1.5rem;
+    flex: 1;
+    overflow: hidden;
+}
+
+.playground-editor-panel,
+.playground-output-panel {
+    display: flex;
+    flex-direction: column;
+    background: #252525;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    border: 1px solid rgba(247, 168, 0, 0.2);
+}
+
+.playground-editor-header,
+.playground-output-header {
+    padding: 1rem 1.5rem;
+    background: rgba(247, 168, 0, 0.1);
+    border-bottom: 1px solid rgba(247, 168, 0, 0.2);
+    font-weight: 600;
+    color: #F7A800;
+    font-size: 1.125rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.btn-run-modal {
+    background: linear-gradient(135deg, #F7A800 0%, #FFB92E 100%);
+    color: #1A1A1A;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(247, 168, 0, 0.3);
+}
+
+.btn-run-modal:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(247, 168, 0, 0.5);
+}
+
+.btn-run-modal:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.playground-modal-editor {
+    flex: 1;
+    width: 100%;
+    padding: 1.5rem;
+    background: #1E1E1E;
+    color: #FFFFFF;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 1rem;
+    line-height: 1.6;
+    border: none;
+    resize: none;
+    outline: none;
+}
+
+.playground-output-content {
+    flex: 1;
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+.output-success-modal,
+.output-error-modal {
+    margin-bottom: 1rem;
+}
+
+.output-success-modal pre,
+.output-error-modal pre {
+    background: #1E1E1E;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    color: #FFFFFF;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0.5rem 0 0 0;
+    overflow-x: auto;
+}
+
+.output-error-modal {
+    color: #FF6B6B;
+}
+
+.output-error-modal strong {
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.execution-time-modal {
+    color: #CCCCCC;
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+}
+
+.output-placeholder {
+    color: #999999;
+    font-size: 1.125rem;
+    text-align: center;
+    padding: 3rem;
+}
+
+@media (max-width: 1024px) {
+    .playground-modal-body {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+    }
+
+    .playground-modal-content {
+        width: 98vw;
+        height: 98vh;
+    }
+}

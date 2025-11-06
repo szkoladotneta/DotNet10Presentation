@@ -1,0 +1,48 @@
+@page "/maui"
+@using DotNet10Presentation.Models
+@using DotNet10Presentation.Components.Shared
+
+<PageTitle>MAUI - .NET 10 Revealed</PageTitle>
+
+<div class="section-page">
+    <div class="section-hero">
+        <div class="section-hero-content">
+            <div class="section-icon-large">📱</div>
+            <h1>.NET MAUI Features</h1>
+            <p>Cross-platform app development updates and improvements</p>
+        </div>
+    </div>
+
+    <div class="section-content">
+        <div class="container">
+            @foreach (var feature in features)
+            {
+                <FeatureCard Feature="@feature" />
+            }
+
+            @if (!features.Any())
+            {
+                <div class="placeholder-content">
+                    <h2>🚧 Content Coming Soon</h2>
+                    <p>This section will be filled with MAUI features announced during .NET Conf 2025.</p>
+                    <p>Expected topics:</p>
+                    <ul>
+                        <li>New controls and layouts</li>
+                        <li>Platform-specific features</li>
+                        <li>Performance improvements</li>
+                        <li>Hybrid web view enhancements</li>
+                    </ul>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Feature> features = new();
+
+    protected override void OnInitialized()
+    {
+        // TODO: Add MAUI features after .NET Conf announcement
+    }
+}

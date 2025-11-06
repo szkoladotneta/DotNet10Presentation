@@ -1,0 +1,48 @@
+@page "/efcore"
+@using DotNet10Presentation.Models
+@using DotNet10Presentation.Components.Shared
+
+<PageTitle>EF Core - .NET 10 Revealed</PageTitle>
+
+<div class="section-page">
+    <div class="section-hero">
+        <div class="section-hero-content">
+            <div class="section-icon-large">🗄️</div>
+            <h1>EF Core Features</h1>
+            <p>Database access and ORM enhancements in Entity Framework Core</p>
+        </div>
+    </div>
+
+    <div class="section-content">
+        <div class="container">
+            @foreach (var feature in features)
+            {
+                <FeatureCard Feature="@feature" />
+            }
+
+            @if (!features.Any())
+            {
+                <div class="placeholder-content">
+                    <h2>🚧 Content Coming Soon</h2>
+                    <p>This section will be filled with EF Core features announced during .NET Conf 2025.</p>
+                    <p>Expected topics:</p>
+                    <ul>
+                        <li>Query improvements</li>
+                        <li>New mapping capabilities</li>
+                        <li>Performance optimizations</li>
+                        <li>New providers and features</li>
+                    </ul>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Feature> features = new();
+
+    protected override void OnInitialized()
+    {
+        // TODO: Add EF Core features after .NET Conf announcement
+    }
+}

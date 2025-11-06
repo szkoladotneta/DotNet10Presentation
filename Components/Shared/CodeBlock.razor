@@ -1,0 +1,29 @@
+@using DotNet10Presentation.Models
+
+<div class="code-block-container">
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <div class="code-label">@Label</div>
+    }
+    <div class="code-block">
+        <pre><code class="language-@Language">@Code</code></pre>
+    </div>
+    @if (!string.IsNullOrEmpty(FileName))
+    {
+        <div class="code-filename">📄 @FileName</div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string Code { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Language { get; set; } = "csharp";
+
+    [Parameter]
+    public string? Label { get; set; }
+
+    [Parameter]
+    public string? FileName { get; set; }
+}

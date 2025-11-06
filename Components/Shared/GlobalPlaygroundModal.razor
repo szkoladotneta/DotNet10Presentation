@@ -1,0 +1,124 @@
+@using DotNet10Presentation.Services
+@using DotNet10Presentation.Models
+@inject CodeExecutionService CodeExecutionService
+@inject PlaygroundModalService ModalService
+@rendermode InteractiveServer
+@implements IDisposable
+
+@if (isVisible)
+{
+    <div class="global-modal-backdrop" @onclick="Close">
+        <div class="global-modal-content" @onclick:stopPropagation="true">
+            <div class="global-modal-header">
+                <h2>🎮 Code Playground</h2>
+                <button class="btn-close-global" @onclick="Close">✕</button>
+            </div>
+
+            <div class="global-modal-body">
+                <div class="global-editor-panel">
+                    <div class="global-editor-header">
+                        <span>📝 Editor</span>
+                        <button class="btn-run-global" @onclick="ExecuteCode" disabled="@isExecuting">
+                            @if (isExecuting)
+                            {
+                                <span>⏳ Running...</span>
+                            }
+                            else
+                            {
+                                <span>▶️ Run Code</span>
+                            }
+                        </button>
+                    </div>
+                    <textarea
+                        class="global-modal-editor"
+                        @bind="currentCode"
+                        spellcheck="false"></textarea>
+                </div>
+
+                <div class="global-output-panel">
+                    <div class="global-output-header">📤 Output</div>
+                    <div class="global-output-content">
+                        @if (executionResult != null)
+                        {
+                            @if (executionResult.Success)
+                            {
+                                <div class="output-success-global">
+                                    <pre>@executionResult.Output</pre>
+                                </div>
+                                <div class="execution-time-global">⏱️ Executed in @executionResult.ExecutionTime.TotalMilliseconds.ToString("F2")ms</div>
+                            }
+                            else
+                            {
+                                <div class="output-error-global">
+                                    <strong>❌ Error:</strong>
+                                    <pre>@executionResult.Error</pre>
+                                </div>
+                                <div class="execution-time-global">⏱️ Failed in @executionResult.ExecutionTime.TotalMilliseconds.ToString("F2")ms</div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="output-placeholder">
+                                Click "Run Code" to execute your code...
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private string currentCode = string.Empty;
+    private ExecutionResult? executionResult;
+    private bool isExecuting = false;
+    private bool isVisible = false;
+
+    protected override void OnInitialized()
+    {
+        ModalService.OnOpenModal += OpenModal;
+        ModalService.OnCloseModal += Close;
+    }
+
+    private void OpenModal(string code)
+    {
+        currentCode = code;
+        executionResult = null;
+        isVisible = true;
+        StateHasChanged();
+    }
+
+    private void Close()
+    {
+        isVisible = false;
+        StateHasChanged();
+    }
+
+    private async Task ExecuteCode()
+    {
+        if (string.IsNullOrWhiteSpace(currentCode))
+        {
+            return;
+        }
+
+        isExecuting = true;
+        executionResult = null;
+        StateHasChanged();
+
+        try
+        {
+            executionResult = await CodeExecutionService.ExecuteAsync(currentCode);
+        }
+        finally
+        {
+            isExecuting = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        ModalService.OnOpenModal -= OpenModal;
+        ModalService.OnCloseModal -= Close;
+    }
+}

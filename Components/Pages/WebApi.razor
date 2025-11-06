@@ -1,0 +1,371 @@
+@page "/webapi"
+@using DotNet10Presentation.Models
+@using DotNet10Presentation.Components.Shared
+@using DotNet10Presentation.Components.Sections.WebApi
+
+<PageTitle>Web API - .NET 10 Revealed</PageTitle>
+
+<div class="section-page">
+    <div class="section-hero">
+        <div class="section-hero-content">
+            <div class="section-icon-large">🌐</div>
+            <h1>Web API & Minimal APIs</h1>
+            <p>New features and improvements in ASP.NET Core 10.0</p>
+        </div>
+    </div>
+
+    <div class="section-content">
+        <div class="container">
+            <div class="features-intro">
+                <p class="intro-text">
+                    ASP.NET Core 10.0 brings significant improvements to Minimal APIs, OpenAPI support,
+                    authentication, performance, and developer experience!
+                </p>
+            </div>
+
+            @foreach (var feature in features)
+            {
+                <WebApiFeatureCard Feature="@feature" />
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Feature> features = new();
+
+    protected override void OnInitialized()
+    {
+        features = new List<Feature>
+        {
+            new Feature
+            {
+                Id = "openapi-31",
+                Title = "OpenAPI 3.1 Support",
+                Description = "Full support for OpenAPI 3.1 specification with improved schema generation, better nullable type handling, and YAML document support.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "Native OpenAPI 3.1 document generation",
+                    "Enhanced schema customization with transformers",
+                    "YAML document support alongside JSON",
+                    "XML comments automatically integrated into documentation"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "Enabling OpenAPI 3.1",
+                        Code = @"// Program.cs
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, context, ct) =>
+    {
+        document.Info.Title = "".NET 10 Demo API"";
+        document.Info.Version = ""v1"";
+        document.Info.Description = ""Minimal API demo"";
+        return Task.CompletedTask;
+    });
+});
+
+// Map OpenAPI endpoint
+app.MapOpenApi();",
+                        Language = "csharp",
+                        FileName = "Program.cs"
+                    }
+                }
+            },
+            new Feature
+            {
+                Id = "minimal-api-validation",
+                Title = "Built-in Validation for Minimal APIs",
+                Description = "Automatic validation support for Minimal APIs with built-in validation for query parameters, headers, and request bodies using Data Annotations.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "Automatic model validation in Minimal APIs",
+                    "Supports query, header, and body validation",
+                    "Data Annotations and custom validators",
+                    "Can be disabled per endpoint if needed"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "Record with Validation",
+                        Code = @"// Define validated request model
+public record CreateProductRequest(
+    [Required][StringLength(100, MinimumLength = 3)]
+    string Name,
+
+    [Range(0.01, 1000000)]
+    decimal Price,
+
+    [Required]
+    string Category
+);
+
+// Use in Minimal API with automatic validation
+app.MapPost(""/api/products"",
+    ([Validate] CreateProductRequest request) =>
+{
+    // Validation happens automatically!
+    var product = new Product(request.Name, request.Price, request.Category);
+    return TypedResults.Created($""/api/products/{product.Id}"", product);
+});",
+                        Language = "csharp",
+                        FileName = "Program.cs"
+                    }
+                },
+                ExecutableCode = @"using System;
+using System.ComponentModel.DataAnnotations;
+
+public record CreateProductRequest(
+    [Required][StringLength(100, MinimumLength = 3)]
+    string Name,
+
+    [Range(0.01, 1000000)]
+    decimal Price,
+
+    [Required]
+    string Category
+);
+
+// Simulate validation
+var validRequest = new CreateProductRequest(""Laptop"", 1299.99m, ""Electronics"");
+Console.WriteLine($""Valid request: {validRequest.Name} - ${validRequest.Price}"");
+
+try
+{
+    var invalidRequest = new CreateProductRequest(""A"", -100, ""Electronics"");
+    Console.WriteLine(""This shouldn't print - validation should fail"");
+}
+catch (Exception ex)
+{
+    Console.WriteLine($""Validation failed (as expected): {ex.GetType().Name}"");
+}"
+            },
+            new Feature
+            {
+                Id = "server-sent-events",
+                Title = "Server-Sent Events (SSE) Support",
+                Description = "Native support for Server-Sent Events in Minimal and Controller APIs, enabling real-time server-to-client streaming.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "Built-in TypedResults.ServerSentEvents API",
+                    "Supports streaming event messages",
+                    "Works with both Minimal and Controller APIs",
+                    "Efficient real-time updates to clients"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "SSE Endpoint",
+                        Code = @"// Minimal API with Server-Sent Events
+app.MapGet(""/api/events"", async (CancellationToken ct) =>
+{
+    return TypedResults.ServerSentEvents(GetEvents(ct));
+});
+
+async IAsyncEnumerable<string> GetEvents(
+    [EnumeratorCancellation] CancellationToken ct)
+{
+    for (int i = 0; i < 10; i++)
+    {
+        if (ct.IsCancellationRequested) yield break;
+
+        yield return $""Event {i} at {DateTime.UtcNow:HH:mm:ss}"";
+        await Task.Delay(1000, ct);
+    }
+}",
+                        Language = "csharp",
+                        FileName = "Program.cs"
+                    }
+                }
+            },
+            new Feature
+            {
+                Id = "scalar-ui",
+                Title = "Modern API Documentation with Scalar",
+                Description = "Beautiful, interactive API documentation UI that's faster and more feature-rich than traditional Swagger UI.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "Modern, fast API documentation interface",
+                    "Better developer experience than Swagger",
+                    "Multiple themes including dark mode",
+                    "Code generation for multiple languages"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "Adding Scalar UI",
+                        Code = @"// Add Scalar package
+// dotnet add package Scalar.AspNetCore
+
+// Configure in Program.cs
+app.MapScalarApiReference(options =>
+{
+    options
+        .WithTitle("".NET 10 Demo API"")
+        .WithTheme(ScalarTheme.DeepSpace)
+        .WithDefaultHttpClient(ScalarTarget.CSharp, ScalarClient.HttpClient);
+});
+
+// Now available at /scalar/v1",
+                        Language = "csharp",
+                        FileName = "Program.cs"
+                    }
+                }
+            },
+            new Feature
+            {
+                Id = "authentication-metrics",
+                Title = "Authentication Metrics",
+                Description = "Built-in metrics for tracking authentication events, including request duration and event counts.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "Track authentication request duration",
+                    "Monitor challenge, sign-in, and sign-out counts",
+                    "Better observability for auth flows",
+                    "Integrates with .NET metrics system"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "Authentication Metrics",
+                        Code = @"// Metrics are automatically collected
+// Access via IMeterFactory or metrics endpoints
+
+// View authentication metrics:
+// - aspnetcore.authentication.duration
+// - aspnetcore.authentication.challenge
+// - aspnetcore.authentication.signin
+// - aspnetcore.authentication.signout
+
+builder.Services.AddAuthentication()
+    .AddCookie(options =>
+    {
+        // Metrics are automatically collected
+        // for all authentication events
+    });",
+                        Language = "csharp",
+                        FileName = "Program.cs"
+                    }
+                }
+            },
+            new Feature
+            {
+                Id = "api-auth-redirects",
+                Title = "Avoid Cookie Login Redirects for APIs",
+                Description = "API endpoints now return 401/403 status codes instead of redirecting to login pages, improving API behavior.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "Returns proper 401/403 status codes for APIs",
+                    "No more unwanted redirects to login pages",
+                    "Configurable via IApiEndpointMetadata",
+                    "Better API authentication flow"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "API Authentication",
+                        Code = @"// Cookie authentication for APIs
+builder.Services.AddAuthentication()
+    .AddCookie(options =>
+    {
+        // API endpoints return 401 instead of redirect
+        options.Events.OnRedirectToLogin = context =>
+        {
+            if (context.Request.Path.StartsWithSegments(""/api""))
+            {
+                context.Response.StatusCode = 401;
+                return Task.CompletedTask;
+            }
+            context.Response.Redirect(context.RedirectUri);
+            return Task.CompletedTask;
+        };
+    });",
+                        Language = "csharp",
+                        FileName = "Program.cs"
+                    }
+                }
+            },
+            new Feature
+            {
+                Id = "memory-pool-eviction",
+                Title = "Memory Pool Eviction",
+                Description = "Automatic memory block release during idle periods to reduce memory footprint, with new metrics for monitoring.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "Automatic memory release during idle periods",
+                    "Reduced memory footprint for APIs",
+                    "New metrics for memory pool usage",
+                    "Improved resource management"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "Memory Pool Configuration",
+                        Code = @"// Memory pools automatically manage eviction
+// Monitor with metrics:
+// - aspnetcore.memorypool.size
+// - aspnetcore.memorypool.allocated
+
+// Configure Kestrel memory pool
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestBodySize = 10 * 1024 * 1024;
+    // Memory pool eviction happens automatically
+});",
+                        Language = "csharp",
+                        FileName = "Program.cs"
+                    }
+                }
+            },
+            new Feature
+            {
+                Id = "localhost-tld",
+                Title = ".localhost Top-Level Domain Support",
+                Description = "Native support for .localhost TLD as per RFC 6761, improving local development experience.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "Native .localhost TLD support",
+                    "Follows RFC 6761 specification",
+                    "Better local development URLs",
+                    "No additional configuration needed"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "Using .localhost",
+                        Code = @"// Configure application URLs
+builder.WebHost.UseUrls(
+    ""https://api.localhost:5001"",
+    ""https://admin.localhost:5001""
+);
+
+// Access via:
+// https://api.localhost:5001
+// https://admin.localhost:5001
+
+// No hosts file modification needed!",
+                        Language = "csharp",
+                        FileName = "Program.cs"
+                    }
+                }
+            }
+        };
+    }
+}

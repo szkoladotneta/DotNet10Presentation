@@ -1,0 +1,44 @@
+.code-block-container {
+    margin: 1.5rem 0;
+}
+
+.code-label {
+    background-color: #F7A800;
+    color: #2D2D2D;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    border-radius: 0.5rem 0.5rem 0 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.code-block {
+    background-color: #1E1E1E;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+    margin: 0;
+}
+
+.code-label + .code-block {
+    border-radius: 0 0 0.5rem 0.5rem;
+}
+
+.code-block pre {
+    margin: 0;
+    padding: 1.5rem;
+}
+
+.code-block code {
+    font-family: 'Monaco', 'Menlo', 'Consolas', 'Courier New', monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #D4D4D4;
+}
+
+.code-filename {
+    font-size: 0.875rem;
+    color: #999999;
+    margin-top: 0.5rem;
+    font-style: italic;
+}

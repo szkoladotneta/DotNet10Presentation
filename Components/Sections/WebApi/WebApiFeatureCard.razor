@@ -1,0 +1,52 @@
+@using DotNet10Presentation.Models
+@using DotNet10Presentation.Components.Shared
+
+<div class="webapi-feature-card @(Feature.IsNew ? "feature-new" : "")">
+    @if (Feature.IsNew)
+    {
+        <div class="new-badge">✨ NEW in ASP.NET Core 10.0</div>
+    }
+
+    <h3 class="feature-title">@Feature.Title</h3>
+
+    <p class="feature-description">@Feature.Description</p>
+
+    @if (Feature.Highlights.Any())
+    {
+        <ul class="feature-highlights">
+            @foreach (var highlight in Feature.Highlights)
+            {
+                <li>@highlight</li>
+            }
+        </ul>
+    }
+
+    @if (Feature.CodeSamples.Any())
+    {
+        <div class="feature-code-samples">
+            <div class="code-comparison">
+                @foreach (var sample in Feature.CodeSamples)
+                {
+                    <div class="code-sample-section">
+                        <CodeBlock
+                            Code="@sample.Code"
+                            Language="@sample.Language"
+                            Label="@sample.Label"
+                            FileName="@sample.FileName" />
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @* Add interactive playground if executable code is available *@
+    @if (!string.IsNullOrEmpty(Feature.ExecutableCode))
+    {
+        <InlinePlayground InitialCode="@Feature.ExecutableCode" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Feature Feature { get; set; } = null!;
+}

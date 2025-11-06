@@ -1,0 +1,132 @@
+@using DotNet10Presentation.Models
+@using DotNet10Presentation.Components.Shared
+
+<div class="csharp-feature-card @(Feature.IsNew ? "feature-new" : "")">
+    @if (Feature.IsNew)
+    {
+        <div class="new-badge">✨ NEW in C# 14</div>
+    }
+
+    <h3 class="feature-title">@Feature.Title</h3>
+
+    <p class="feature-description">@Feature.Description</p>
+
+    @if (Feature.Highlights.Any())
+    {
+        <ul class="feature-highlights">
+            @foreach (var highlight in Feature.Highlights)
+            {
+                <li>@highlight</li>
+            }
+        </ul>
+    }
+
+    @if (Feature.CodeSamples.Any())
+    {
+        <div class="feature-code-samples">
+            <div class="code-comparison">
+                @foreach (var sample in Feature.CodeSamples)
+                {
+                    <div class="code-sample-section">
+                        <CodeBlock
+                            Code="@sample.Code"
+                            Language="@sample.Language"
+                            Label="@sample.Label"
+                            FileName="@sample.FileName" />
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @* Add interactive playground for the last code sample *@
+    @if (Feature.CodeSamples.Any())
+    {
+        var lastSample = Feature.CodeSamples.Last();
+        <InlinePlayground InitialCode="@GetExecutableCode(lastSample.Code)" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public Feature Feature { get; set; } = null!;
+
+    private string GetExecutableCode(string code)
+    {
+        // Add necessary code to make examples executable
+        if (code.Contains("nameof"))
+        {
+            return @"using System;
+using System.Collections.Generic;
+
+" + code + @"
+
+Console.WriteLine($""Type name: {name}"");
+if (code.Contains(""dictName""))
+    Console.WriteLine($""Dictionary name: {dictName}"");";
+        }
+
+        if (code.Contains("Message"))
+        {
+            return @"using System;
+
+public class Person
+{
+    " + code + @"
+}
+
+var person = new Person();
+person.Message = ""Hello, C# 14!"";
+Console.WriteLine(person.Message);
+
+try
+{
+    person.Message = null;
+}
+catch (ArgumentNullException ex)
+{
+    Console.WriteLine($""Caught: {ex.GetType().Name}"");
+}";
+        }
+
+        if (code.Contains("PersonExtensions"))
+        {
+            // Multi-class example with extension methods
+            return code + @"
+
+// Usage example demonstrating multiple classes working together
+var person = new Person
+{
+    Name = ""Alice"",
+    Age = 25
+};
+
+Console.WriteLine(person.GetGreeting());
+Console.WriteLine($""Is adult? {person.IsAdult()}"");
+
+person.CelebrateBirthday();
+Console.WriteLine($""After birthday: Age = {person.Age}"");
+
+var youngPerson = new Person
+{
+    Name = ""Bob"",
+    Age = 16
+};
+Console.WriteLine($""{youngPerson.Name} is adult? {youngPerson.IsAdult()}"");";
+        }
+
+        if (code.Contains("Span"))
+        {
+            return @"using System;
+
+" + code;
+        }
+
+        // Default: just wrap with basic using statements
+        return @"using System;
+using System.Linq;
+using System.Collections.Generic;
+
+" + code;
+    }
+}

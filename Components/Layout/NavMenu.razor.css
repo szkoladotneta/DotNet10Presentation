@@ -1,0 +1,99 @@
+.nav-header {
+    padding: 2rem 1.5rem 2.5rem;
+    position: relative;
+}
+
+.logo-link {
+    display: block;
+    margin-bottom: 1rem;
+}
+
+.logo {
+    width: 100%;
+    max-width: 220px;
+    height: auto;
+}
+
+.presentation-title {
+    color: #F7A800;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+    text-align: center;
+}
+
+.nav-scrollable {
+    display: block;
+    height: calc(100vh - 180px);
+    overflow-y: auto;
+    padding: 1rem 0;
+}
+
+.nav-section-title {
+    color: #F7A800;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 1rem 1.5rem 0.5rem;
+    margin-top: 1rem;
+}
+
+.nav-item {
+    padding: 0 1rem;
+}
+
+.nav-item ::deep .nav-link {
+    color: #CCCCCC;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    height: 3rem;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0 0.75rem;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.nav-icon {
+    font-size: 1.25rem;
+    margin-right: 0.75rem;
+    width: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-text {
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.nav-item ::deep a.active {
+    background-color: #F7A800;
+    color: #2D2D2D;
+    font-weight: 600;
+}
+
+.nav-item ::deep .nav-link:hover {
+    background-color: rgba(247, 168, 0, 0.1);
+    color: #FFFFFF;
+    transform: translateX(4px);
+}
+
+.nav-item ::deep a.active:hover {
+    background-color: #FFB92E;
+    transform: translateX(4px);
+}
+
+@media (max-width: 768px) {
+    .nav-header {
+        padding: 1rem;
+    }
+
+    .presentation-title {
+        font-size: 1rem;
+    }
+}

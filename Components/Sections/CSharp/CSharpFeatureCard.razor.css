@@ -1,0 +1,87 @@
+.csharp-feature-card {
+    background: #252525;
+    border-radius: 1.5rem;
+    padding: 2.5rem;
+    margin-bottom: 3rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    border: 1px solid rgba(247, 168, 0, 0.1);
+}
+
+.csharp-feature-card:hover {
+    transform: translateY(-8px) scale(1.01);
+    box-shadow: 0 20px 40px rgba(247, 168, 0, 0.3);
+    border-color: rgba(247, 168, 0, 0.5);
+}
+
+.feature-new {
+    border: 2px solid #F7A800;
+}
+
+.new-badge {
+    position: absolute;
+    top: -12px;
+    right: 1rem;
+    background: linear-gradient(135deg, #F7A800 0%, #FFB92E 100%);
+    color: #1A1A1A;
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    box-shadow: 0 4px 8px rgba(247, 168, 0, 0.3);
+}
+
+.feature-title {
+    margin: 0 0 1rem 0;
+    font-size: 2rem;
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+.feature-description {
+    margin: 0 0 1.5rem 0;
+    font-size: 1.125rem;
+    color: #CCCCCC;
+    line-height: 1.6;
+}
+
+.feature-highlights {
+    margin: 0 0 2rem 0;
+    padding-left: 1.5rem;
+}
+
+.feature-highlights li {
+    margin-bottom: 0.75rem;
+    color: #FFFFFF;
+    line-height: 1.6;
+}
+
+.feature-highlights li::marker {
+    color: #F7A800;
+    font-weight: bold;
+}
+
+.feature-code-samples {
+    margin: 2rem 0;
+}
+
+.code-comparison {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.code-sample-section {
+    min-width: 0;
+}
+
+@media (max-width: 768px) {
+    .code-comparison {
+        grid-template-columns: 1fr;
+    }
+
+    .feature-title {
+        font-size: 1.5rem;
+    }
+}

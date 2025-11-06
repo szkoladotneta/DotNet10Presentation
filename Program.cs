@@ -2,6 +2,8 @@ using DotNet10Presentation.Components;
 using DotNet10Presentation.Services;
 using DotNet10Presentation.Models;
 using System.ComponentModel.DataAnnotations;
+using Scalar.AspNetCore;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,6 +46,25 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 // Map OpenAPI endpoints
-// app.MapOpenApi();
+app.MapOpenApi();
+
+// Add Scalar UI for API documentation
+app.MapScalarApiReference();
+
+// In-memory product storage for demo
+var products = new List<ProductResponse>
+{
+    new (1, "Laptop", 1299.99m, "Electronics", DateTime.UtcNow.AddDays(-10)),
+    new (2, "Desk Chair", 299.99m, "Furniture", DateTime.UtcNow.AddDays(-5)),
+    new (3, "Coffee Mug", 12.99m, "Kitchen", DateTime.UtcNow.AddDays(-2))
+};
+
+// Minimal API endpoints demonstrating .NET 10 features
+app.MapGet("/api/products", () => TypedResults.Ok(products))
+    .WithName("GetAllProducts")
+    .WithSummary("Get all products")
+    .WithDescription("Returns a list of all available products")
+    .WithTags("Products")
+    .WithOpenApi();
 
 app.Run();

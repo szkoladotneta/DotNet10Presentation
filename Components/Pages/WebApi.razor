@@ -23,6 +23,27 @@
                 </p>
             </div>
 
+            <div class="live-api-section">
+                <h2>🔴 Live Demo API</h2>
+                <p>This presentation includes a working Minimal API with OpenAPI 3.1 and Scalar UI. Try it out!</p>
+                <div class="api-links">
+                    <a href="/scalar/v1" target="_blank" class="api-link scalar-link">
+                        <span class="link-icon">📖</span>
+                        <div>
+                            <strong>Scalar API Documentation</strong>
+                            <span>Interactive API explorer with modern UI</span>
+                        </div>
+                    </a>
+                    <a href="/openapi/v1.json" target="_blank" class="api-link openapi-link">
+                        <span class="link-icon">📄</span>
+                        <div>
+                            <strong>OpenAPI 3.1 Specification</strong>
+                            <span>View the generated OpenAPI JSON document</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
             @foreach (var feature in features)
             {
                 <WebApiFeatureCard Feature="@feature" />

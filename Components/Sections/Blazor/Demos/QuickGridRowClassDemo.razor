@@ -1,0 +1,133 @@
+@using Microsoft.AspNetCore.Components.QuickGrid
+@rendermode InteractiveServer
+
+<link rel="stylesheet" href="Components/Sections/Blazor/Demos/_demos.css" />
+
+<div class="demo-container">
+    <h4>QuickGrid with RowClass & Column Options</h4>
+    <p>Try filtering by clicking column headers, and notice how options auto-close with HideColumnOptionsAsync()</p>
+
+    <QuickGrid @ref="taskGrid" Items="@filteredTasks" Class="demo-grid" RowClass="@((Func<TaskItem, string>)GetRowClass)">
+        <PropertyColumn Property="@(t => t.Title)" Title="Task" Sortable="true">
+            <ColumnOptions>
+                <div class="column-options-panel">
+                    <label>Filter by title:</label>
+                    <input type="search" @bind="titleFilter" @bind:after="FilterAndClose"
+                           class="demo-input" placeholder="Search tasks..." />
+                </div>
+            </ColumnOptions>
+        </PropertyColumn>
+
+        <PropertyColumn Property="@(t => t.Priority)" Title="Priority" Sortable="true">
+            <ColumnOptions>
+                <div class="column-options-panel">
+                    <label>Filter by priority:</label>
+                    <select @bind="priorityFilter" @bind:after="FilterAndClose" class="demo-select">
+                        <option value="">All</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+            </ColumnOptions>
+        </PropertyColumn>
+
+        <PropertyColumn Property="@(t => t.AssignedTo)" Title="Assigned To">
+            <ColumnOptions>
+                <div class="column-options-panel">
+                    <label>Filter by assignee:</label>
+                    <select @bind="assigneeFilter" @bind:after="FilterAndClose" class="demo-select">
+                        <option value="">All</option>
+                        <option value="Alice">Alice</option>
+                        <option value="Bob">Bob</option>
+                        <option value="Charlie">Charlie</option>
+                    </select>
+                </div>
+            </ColumnOptions>
+        </PropertyColumn>
+
+        <TemplateColumn Title="Status">
+            <ChildContent>
+                <span class="status-badge @(context.IsCompleted ? "status-done" : "status-pending")">
+                    @(context.IsCompleted ? "✅ Done" : "⏳ Pending")
+                </span>
+            </ChildContent>
+            <ColumnOptions>
+                <div class="column-options-panel">
+                    <label>Filter by status:</label>
+                    <select @bind="statusFilter" @bind:after="FilterAndClose" class="demo-select">
+                        <option value="">All</option>
+                        <option value="completed">Completed</option>
+                        <option value="pending">Pending</option>
+                    </select>
+                </div>
+            </ColumnOptions>
+        </TemplateColumn>
+    </QuickGrid>
+
+    <div class="info-box">
+        <p>✨ <strong>New in .NET 10:</strong> HideColumnOptionsAsync() automatically closes column options when filters are applied</p>
+        <p><strong>RowClass Feature:</strong> Completed tasks have green tint with strikethrough, pending tasks have yellow tint</p>
+        <p>Click column headers to open filtering options. Notice they auto-close after selecting a filter!</p>
+    </div>
+</div>
+
+@code {
+    private QuickGrid<TaskItem>? taskGrid;
+
+    private record TaskItem(string Title, string Priority, string AssignedTo, bool IsCompleted);
+
+    private List<TaskItem> allTasks = new()
+    {
+        new("Implement authentication", "High", "Alice", true),
+        new("Add unit tests", "Medium", "Bob", false),
+        new("Update documentation", "Low", "Charlie", true),
+        new("Fix bug #123", "High", "Alice", false),
+        new("Refactor API layer", "Medium", "Bob", true),
+        new("Setup CI/CD pipeline", "High", "Charlie", false),
+        new("Code review PR #456", "Medium", "Alice", true),
+        new("Update dependencies", "Low", "Bob", false),
+        new("Design new feature", "High", "Charlie", true),
+        new("Performance optimization", "Medium", "Alice", false)
+    };
+
+    private string titleFilter = string.Empty;
+    private string priorityFilter = string.Empty;
+    private string assigneeFilter = string.Empty;
+    private string statusFilter = string.Empty;
+
+    private IQueryable<TaskItem> filteredTasks
+    {
+        get
+        {
+            var filtered = allTasks.AsEnumerable();
+
+            if (!string.IsNullOrWhiteSpace(titleFilter))
+                filtered = filtered.Where(t => t.Title.Contains(titleFilter, StringComparison.OrdinalIgnoreCase));
+
+            if (!string.IsNullOrWhiteSpace(priorityFilter))
+                filtered = filtered.Where(t => t.Priority.Equals(priorityFilter, StringComparison.OrdinalIgnoreCase));
+
+            if (!string.IsNullOrWhiteSpace(assigneeFilter))
+                filtered = filtered.Where(t => t.AssignedTo.Equals(assigneeFilter, StringComparison.OrdinalIgnoreCase));
+
+            if (!string.IsNullOrWhiteSpace(statusFilter))
+                filtered = statusFilter == "completed"
+                    ? filtered.Where(t => t.IsCompleted)
+                    : filtered.Where(t => !t.IsCompleted);
+
+            return filtered.AsQueryable();
+        }
+    }
+
+    private async Task FilterAndClose()
+    {
+        if (taskGrid != null)
+            await taskGrid.HideColumnOptionsAsync();
+    }
+
+    private string GetRowClass(TaskItem task)
+    {
+        return task.IsCompleted ? "row-completed" : "row-pending";
+    }
+}

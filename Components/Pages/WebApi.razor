@@ -23,27 +23,6 @@
                 </p>
             </div>
 
-            <div class="live-api-section">
-                <h2>🔴 Live Demo API</h2>
-                <p>This presentation includes a working Minimal API with OpenAPI 3.1 and Scalar UI. Try it out!</p>
-                <div class="api-links">
-                    <a href="/scalar/v1" target="_blank" class="api-link scalar-link">
-                        <span class="link-icon">📖</span>
-                        <div>
-                            <strong>Scalar API Documentation</strong>
-                            <span>Interactive API explorer with modern UI</span>
-                        </div>
-                    </a>
-                    <a href="/openapi/v1.json" target="_blank" class="api-link openapi-link">
-                        <span class="link-icon">📄</span>
-                        <div>
-                            <strong>OpenAPI 3.1 Specification</strong>
-                            <span>View the generated OpenAPI JSON document</span>
-                        </div>
-                    </a>
-                </div>
-            </div>
-
             @foreach (var feature in features)
             {
                 <WebApiFeatureCard Feature="@feature" />
@@ -94,7 +73,9 @@ app.MapOpenApi();",
                         Language = "csharp",
                         FileName = "Program.cs"
                     }
-                }
+                },
+                DemoUrl = "/openapi/v1.json",
+                DemoLabel = "📄 View OpenAPI Specification"
             },
             new Feature
             {
@@ -240,45 +221,56 @@ app.MapScalarApiReference(options =>
                         Language = "csharp",
                         FileName = "Program.cs"
                     }
-                }
+                },
+                DemoUrl = "/scalar/v1",
+                DemoLabel = "📖 Open Scalar API Documentation"
             },
             new Feature
             {
                 Id = "authentication-metrics",
-                Title = "Authentication Metrics",
-                Description = "Built-in metrics for tracking authentication events, including request duration and event counts.",
+                Title = "Authentication Metrics & OpenTelemetry",
+                Description = "Built-in metrics for tracking authentication events, including request duration and event counts. Export metrics to .NET Aspire Dashboard for visualization.",
                 IsNew = true,
                 Highlights = new List<string>
                 {
                     "Track authentication request duration",
                     "Monitor challenge, sign-in, and sign-out counts",
-                    "Better observability for auth flows",
-                    "Integrates with .NET metrics system"
+                    "Export metrics to Aspire Dashboard via OpenTelemetry",
+                    "Better observability for auth flows"
                 },
                 CodeSamples = new List<CodeSample>
                 {
                     new CodeSample
                     {
-                        Label = "Authentication Metrics",
-                        Code = @"// Metrics are automatically collected
-// Access via IMeterFactory or metrics endpoints
-
-// View authentication metrics:
-// - aspnetcore.authentication.duration
-// - aspnetcore.authentication.challenge
-// - aspnetcore.authentication.signin
-// - aspnetcore.authentication.signout
-
-builder.Services.AddAuthentication()
-    .AddCookie(options =>
+                        Label = "OpenTelemetry Metrics Export",
+                        Code = @"// Configure OpenTelemetry to export metrics
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(r => r.AddService(""DotNet10Presentation""))
+    .WithMetrics(metrics =>
     {
-        // Metrics are automatically collected
-        // for all authentication events
-    });",
+        metrics
+            .AddAspNetCoreInstrumentation()
+            .AddHttpClientInstrumentation()
+            .AddRuntimeInstrumentation()
+            .AddOtlpExporter(options =>
+            {
+                // Aspire Dashboard OTLP endpoint
+                options.Endpoint = new Uri(""http://localhost:4317"");
+            });
+    });
+
+// Run Aspire Dashboard with Docker:
+// docker run -d -p 18888:18888 -p 4317:18889 \
+//   -e DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS=true \
+//   mcr.microsoft.com/dotnet/aspire-dashboard:latest
+
+// View metrics at http://localhost:18888",
                         Language = "csharp",
                         FileName = "Program.cs"
                     }
-                }
+                },
+                DemoUrl = "http://localhost:18888",
+                DemoLabel = "📊 Open Aspire Dashboard"
             },
             new Feature
             {

@@ -1,0 +1,474 @@
+@page "/performance"
+@using DotNet10Presentation.Models
+@using DotNet10Presentation.Components.Shared
+
+<PageTitle>Performance & SDK - .NET 10 Revealed</PageTitle>
+
+<div class="section-page">
+    <div class="section-hero">
+        <div class="section-hero-content">
+            <div class="section-icon-large">⚡</div>
+            <h1>Performance & SDK Improvements</h1>
+            <p>JIT optimizations, runtime improvements, and SDK enhancements in .NET 10</p>
+        </div>
+    </div>
+
+    <div class="section-content">
+        <div class="container">
+            @foreach (var feature in features)
+            {
+                <FeatureCard Feature="@feature" />
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Feature> features = new();
+
+    protected override void OnInitialized()
+    {
+        features = new List<Feature>
+        {
+            new Feature
+            {
+                Title = "JIT Deabstraction & Escape Analysis",
+                Description = "Expanded escape analysis enables the JIT to stack-allocate more objects, reducing heap pressure and improving performance. Delegates, closures, and arrays can now be allocated on the stack when the JIT determines they don't escape the current method.",
+                Highlights = new List<string>
+                {
+                    "Reduced object allocations via stack allocation",
+                    "Improved delegate and closure performance",
+                    "Better array allocation optimization",
+                    "Lower GC pressure for short-lived objects"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Escape Analysis Example",
+                        Code = @"// Before: Delegate allocated on heap
+public void ProcessData(int[] data)
+{
+    // This delegate may now be stack-allocated
+    var processor = (int x) => x * 2;
+
+    for (int i = 0; i < data.Length; i++)
+    {
+        data[i] = processor(data[i]);
+    }
+}
+
+// Closures can also benefit from stack allocation
+public int CalculateSum(int start, int end)
+{
+    int multiplier = 2;
+
+    // This closure may be stack-allocated if it doesn't escape
+    Func<int, int> multiply = x => x * multiplier;
+
+    int sum = 0;
+    for (int i = start; i <= end; i++)
+    {
+        sum += multiply(i);
+    }
+    return sum;
+}"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Bounds Checking Elimination",
+                Description = "The JIT compiler has significantly improved its ability to eliminate redundant bounds checks when accessing arrays and spans. This reduces instruction overhead and improves performance in tight loops and array-heavy code.",
+                Highlights = new List<string>
+                {
+                    "Smarter analysis of array and span access patterns",
+                    "Elimination of checks in switch statements",
+                    "Better optimization when array length is known",
+                    "Reduced CPU instructions in hot paths"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Bounds Check Optimization",
+                        Code = @"// JIT can now eliminate redundant bounds checks
+public void ProcessArray(int[] array)
+{
+    // Length check allows JIT to eliminate bounds checks in loop
+    if (array.Length >= 10)
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            // No bounds check needed - JIT knows i < 10 <= array.Length
+            array[i] = i * 2;
+        }
+    }
+}
+
+// Switch statement optimization
+public int GetValueByIndex(Span<int> span, int index)
+{
+    // JIT can optimize away bounds checks in each case
+    return index switch
+    {
+        0 => span[0],
+        1 => span[1],
+        2 => span[2],
+        _ => 0
+    };
+}"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Devirtualization Improvements",
+                Description = "Enhanced devirtualization allows the JIT to better optimize interface and virtual method calls by determining the concrete type at compile time. This enables inlining and eliminates indirection overhead.",
+                Highlights = new List<string>
+                {
+                    "Better optimization of interface method calls",
+                    "Improved virtual method call handling",
+                    "Enhanced generic method optimization",
+                    "More efficient array interface implementations"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Devirtualization Example",
+                        Code = @"public interface IProcessor
+{
+    int Process(int value);
+}
+
+public class ConcreteProcessor : IProcessor
+{
+    public int Process(int value) => value * 2;
+}
+
+// JIT can devirtualize and inline this call
+public int ProcessValue(ConcreteProcessor processor, int value)
+{
+    // Even though using interface, JIT knows concrete type
+    IProcessor iface = processor;
+    return iface.Process(value); // Can be inlined
+}
+
+// Generic devirtualization
+public T GetFirst<T>(List<T> list) where T : class
+{
+    // JIT can optimize interface calls on List<T>
+    return list.Count > 0 ? list[0] : null;
+}"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Code Generation & Assertion Tracking",
+                Description = "The JIT now has improved understanding of numeric ranges, constraints, and method preconditions. This allows it to generate more efficient machine code by eliminating unnecessary runtime checks and optimizing code paths.",
+                Highlights = new List<string>
+                {
+                    "Better tracking of numeric ranges and constraints",
+                    "Improved loop optimization",
+                    "Smarter handling of assertion patterns",
+                    "More efficient machine code generation"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Assertion Tracking",
+                        Code = @"public void ProcessWithValidation(int[] array, int index)
+{
+    // JIT tracks this assertion
+    if (index < 0 || index >= array.Length)
+        throw new ArgumentOutOfRangeException(nameof(index));
+
+    // JIT knows index is valid - no bounds check needed
+    array[index] = 42;
+
+    // JIT can also optimize subsequent accesses
+    for (int i = index; i < array.Length; i++)
+    {
+        // Optimized bounds checking
+        array[i] = i;
+    }
+}
+
+// Range-based optimization
+public int SumInRange(int start, int count)
+{
+    // JIT understands the range constraints
+    if (start < 0 || count < 0)
+        throw new ArgumentException();
+
+    int sum = 0;
+    for (int i = start; i < start + count; i++)
+    {
+        // JIT can optimize with known constraints
+        sum += i;
+    }
+    return sum;
+}"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Platform-Specific .NET Tools",
+                Description = ".NET tools can now be published with support for multiple RuntimeIdentifiers in a single package, making it easier to author and distribute cross-platform tools. Supports framework-dependent, self-contained, and AOT-compiled tools.",
+                Highlights = new List<string>
+                {
+                    "Multi-RID support in single tool package",
+                    "Framework-dependent and self-contained modes",
+                    "Native AOT and trimmed tool support",
+                    "Easier cross-platform tool distribution"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "xml",
+                        Label = "Tool Configuration",
+                        Code = @"<!-- Multi-platform tool configuration -->
+<Project Sdk=""Microsoft.NET.Sdk"">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>mytool</ToolCommandName>
+
+    <!-- Support multiple platforms -->
+    <RuntimeIdentifiers>win-x64;linux-x64;osx-arm64</RuntimeIdentifiers>
+
+    <!-- Enable native AOT for smaller, faster tools -->
+    <PublishAot>true</PublishAot>
+  </PropertyGroup>
+</Project>"
+                    },
+                    new CodeSample
+                    {
+                        Language = "bash",
+                        Label = "Publishing Multi-Platform Tool",
+                        Code = @"# Pack tool with all supported platforms
+dotnet pack -c Release
+
+# Tool will work on all configured platforms
+dotnet tool install -g mytool
+
+# Users get the right platform binary automatically"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "One-Shot Tool Execution",
+                Description = "The new 'dotnet tool exec' command allows executing .NET tools without installing them globally or locally. Perfect for CI/CD scenarios and temporary tool usage.",
+                Highlights = new List<string>
+                {
+                    "Execute tools without installation",
+                    "Ideal for CI/CD pipelines",
+                    "No global or local tool manifest needed",
+                    "Simplified tool testing and development"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "bash",
+                        Label = "One-Shot Execution",
+                        Code = @"# Execute tool directly from source/package
+dotnet tool exec --source ./artifacts/package/ dotnetsay ""Hello!""
+
+# Use in CI/CD without installation
+dotnet tool exec --source https://api.nuget.org/v3/index.json \
+    nbgv get-version
+
+# Execute from local build
+dotnet tool exec --source ../MyTool/bin/Release/ mytool --help"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "CLI Introspection with --cli-schema",
+                Description = "New CLI command option that outputs a JSON representation of command structure, enabling advanced scripting, tool integration, and command discovery.",
+                Highlights = new List<string>
+                {
+                    "JSON schema of CLI commands",
+                    "Enables programmatic command exploration",
+                    "Better IDE and tool integration",
+                    "Simplified automation scripting"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "bash",
+                        Label = "CLI Schema Exploration",
+                        Code = @"# Get schema for any command
+dotnet clean --cli-schema
+
+# Output includes:
+# - Command structure
+# - Available options
+# - Parameter types
+# - Subcommands
+
+# Use in automation
+dotnet build --cli-schema | jq '.options[] | select(.name==""configuration"")'
+
+# Generate documentation or IDE completions
+dotnet --cli-schema > dotnet-commands.json"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "MSBuild Tasks in .NET Framework",
+                Description = "MSBuild tasks built for .NET can now run in Visual Studio and msbuild.exe without needing separate .NET Framework versions. Simplifies task development and improves cross-platform support.",
+                Highlights = new List<string>
+                {
+                    "Run .NET tasks in msbuild.exe",
+                    "No need for dual-targeting tasks",
+                    "Works in Visual Studio",
+                    "Simplified task development"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "xml",
+                        Label = "Cross-Platform Task",
+                        Code = @"<!-- Define task that works in both .NET and .NET Framework -->
+<UsingTask TaskName=""MyCustomTask""
+    AssemblyFile=""$(MSBuildThisFileDirectory)MyTask.dll""
+    Runtime=""NET""
+    TaskFactory=""TaskHostFactory"" />
+
+<Target Name=""RunCustomTask"">
+  <MyCustomTask InputFile=""data.json"" />
+</Target>"
+                    },
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Task Implementation",
+                        Code = @"// Build task for .NET only - works everywhere
+using Microsoft.Build.Framework;
+using Microsoft.Build.Utilities;
+
+public class MyCustomTask : Task
+{
+    [Required]
+    public string InputFile { get; set; }
+
+    public override bool Execute()
+    {
+        // Use modern .NET features
+        var data = File.ReadAllText(InputFile);
+        Log.LogMessage(MessageImportance.High,
+            $""Processing {InputFile}"");
+        return true;
+    }
+}"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Enhanced File-Based Apps",
+                Description = "File-based apps (C# scripts) now support native AOT compilation, project references, and better runtime path access. Makes scripting more powerful and flexible.",
+                Highlights = new List<string>
+                {
+                    "Native AOT support for scripts",
+                    "Reference other projects directly",
+                    "Access to runtime installation paths",
+                    "More powerful scripting capabilities"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Advanced Script",
+                        Code = @"#!/usr/bin/env dotnet run
+
+// Reference external project
+#:project ../ClassLib/ClassLib.csproj
+
+using System;
+using ClassLib;
+
+// Use types from referenced project
+var greeter = new Greeter();
+greeter.SayHello(""World"");
+
+// Access runtime information
+Console.WriteLine($""Runtime: {Environment.Version}"");"
+                    },
+                    new CodeSample
+                    {
+                        Language = "bash",
+                        Label = "Compile Script to Native",
+                        Code = @"# Compile script to native executable
+dotnet publish myscript.csx -c Release /p:PublishAot=true
+
+# Creates standalone native binary
+./myscript"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Package Reference Pruning",
+                Description = "Automatic removal of unused package references from dependency files, reducing build times, disk space usage, and false positives in security scanning.",
+                Highlights = new List<string>
+                {
+                    "Automatic unused reference removal",
+                    "Faster builds and reduced disk usage",
+                    "Fewer false positives in dependency scans",
+                    "Cleaner dependency graphs"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "xml",
+                        Label = "Enable Package Pruning",
+                        Code = @"<Project Sdk=""Microsoft.NET.Sdk"">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+
+    <!-- Enable automatic package pruning -->
+    <TrimUnusedDependencies>true</TrimUnusedDependencies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Only references actually used will be included -->
+    <PackageReference Include=""Newtonsoft.Json"" Version=""13.0.3"" />
+    <PackageReference Include=""System.Text.Json"" Version=""10.0.0"" />
+  </ItemGroup>
+</Project>"
+                    }
+                },
+                IsNew = true
+            }
+        };
+    }
+}

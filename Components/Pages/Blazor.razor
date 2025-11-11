@@ -1,6 +1,7 @@
 @page "/blazor"
 @using DotNet10Presentation.Models
 @using DotNet10Presentation.Components.Shared
+@using DotNet10Presentation.Components.Sections.Blazor.Demos
 
 <PageTitle>Blazor - .NET 10 Revealed</PageTitle>
 
@@ -9,29 +10,80 @@
         <div class="section-hero-content">
             <div class="section-icon-large">⚡</div>
             <h1>Blazor Features</h1>
-            <p>Enhanced web UI with latest Blazor improvements</p>
+            <p>Enhanced web UI with latest Blazor improvements in .NET 10</p>
         </div>
     </div>
 
     <div class="section-content">
         <div class="container">
+            <div class="features-intro">
+                <p class="intro-text">
+                    Blazor in .NET 10 brings powerful new features for building interactive web applications,
+                    from improved state management to enhanced component behaviors and better developer experience.
+                </p>
+            </div>
+
             @foreach (var feature in features)
             {
-                <FeatureCard Feature="@feature" />
-            }
+                <div class="blazor-feature-card @(feature.IsNew ? "feature-new" : "")">
+                    @if (feature.IsNew)
+                    {
+                        <div class="new-badge">✨ NEW in Blazor .NET 10</div>
+                    }
 
-            @if (!features.Any())
-            {
-                <div class="placeholder-content">
-                    <h2>🚧 Content Coming Soon</h2>
-                    <p>This section will be filled with Blazor features announced during .NET Conf 2025.</p>
-                    <p>Expected topics:</p>
-                    <ul>
-                        <li>Rendering improvements</li>
-                        <li>Component enhancements</li>
-                        <li>State management updates</li>
-                        <li>Performance optimizations</li>
-                    </ul>
+                    <h3 class="feature-title">@feature.Title</h3>
+                    <p class="feature-description">@feature.Description</p>
+
+                    @if (feature.Highlights.Any())
+                    {
+                        <ul class="feature-highlights">
+                            @foreach (var highlight in feature.Highlights)
+                            {
+                                <li>@highlight</li>
+                            }
+                        </ul>
+                    }
+
+                    @if (feature.CodeSamples.Any())
+                    {
+                        <div class="feature-code-samples">
+                            <div class="code-comparison">
+                                @foreach (var sample in feature.CodeSamples)
+                                {
+                                    <div class="code-sample-section">
+                                        <CodeBlock
+                                            Code="@sample.Code"
+                                            Language="@sample.Language"
+                                            Label="@sample.Label"
+                                            FileName="@sample.FileName" />
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @* Render live demo components *@
+                    @if (!string.IsNullOrEmpty(feature.DemoComponent))
+                    {
+                        <div class="live-demo-section">
+                            <h4 class="demo-title">🎮 Live Demo</h4>
+                            @switch (feature.DemoComponent)
+                            {
+                                case "QuickGridRowClass":
+                                    <QuickGridRowClassDemo />
+                                    break;
+                                case "NavLinkQueryString":
+                                    <NavLinkQueryStringDemo />
+                                    break;
+                                case "PersistentState":
+                                    <PersistentStateDemo />
+                                    break;
+                                case "NavigateTo":
+                                    <NavigateToDemo />
+                                    break;
+                            }
+                        </div>
+                    }
                 </div>
             }
         </div>
@@ -43,6 +95,299 @@
 
     protected override void OnInitialized()
     {
-        // TODO: Add Blazor features after .NET Conf announcement
+        features = new List<Feature>
+        {
+            new Feature
+            {
+                Id = "quickgrid-rowclass",
+                Title = "QuickGrid RowClass Parameter",
+                Description = "Apply CSS classes to grid rows conditionally based on row data, enabling visual styling for row states like completed, error, or highlighted rows.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "Conditional row styling with RowClass parameter",
+                    "Pass function to determine class per row",
+                    "Perfect for status indicators and row highlighting",
+                    "Works with any data model property"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "QuickGrid with RowClass",
+                        Code = @"<QuickGrid Items=""@tasks"" RowClass=""@GetRowCssClass"">
+    <PropertyColumn Property=""@(t => t.Title)"" />
+    <PropertyColumn Property=""@(t => t.Status)"" />
+</QuickGrid>
+
+@code {
+    private string GetRowCssClass(TaskItem task) =>
+        task.IsCompleted ? ""row-completed"" : ""row-pending"";
+}",
+                        Language = "razor",
+                        FileName = "TaskGrid.razor"
+                    }
+                },
+                DemoComponent = "QuickGridRowClass"
+            },
+            new Feature
+            {
+                Id = "persistent-component-state",
+                Title = "Persistent Component State",
+                Description = "Declarative state persistence using the [PersistentState] attribute, allowing component state to survive pre-rendering and hydration seamlessly.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "Declarative with [PersistentState] attribute",
+                    "Automatic state serialization/deserialization",
+                    "Survives pre-rendering to interactive transition",
+                    "Reduces flicker and improves perceived performance"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "Persistent State Attribute",
+                        Code = @"@code {
+    // State automatically persists across pre-rendering
+    [PersistentState]
+    public List<Movie>? MoviesList { get; set; }
+
+    [PersistentState]
+    public string SearchTerm { get; set; } = """";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Only fetch if not already loaded from persisted state
+        if (MoviesList == null)
+        {
+            MoviesList = await MovieService.GetMoviesAsync();
+        }
+    }
+}",
+                        Language = "csharp",
+                        FileName = "MoviesList.razor"
+                    }
+                },
+                DemoComponent = "PersistentState"
+            },
+            new Feature
+            {
+                Id = "navigate-to-scroll",
+                Title = "NavigateTo Scroll Behavior",
+                Description = "NavigateTo no longer scrolls to the page top during same-page navigations, improving user experience for query string updates and fragment changes.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "Preserves scroll position on same-page navigation",
+                    "Better UX for query parameter updates",
+                    "Improved fragment navigation experience",
+                    "More control over scroll behavior"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "Same-Page Navigation",
+                        Code = @"@inject NavigationManager Navigation
+
+<button @onclick=""UpdateFilter"">Apply Filter</button>
+
+@code {
+    private void UpdateFilter()
+    {
+        // Navigates to same page with query string
+        // In .NET 10: Scroll position is preserved
+        Navigation.NavigateTo(""?filter=active"", forceLoad: false);
+    }
+}",
+                        Language = "razor",
+                        FileName = "FilterComponent.razor"
+                    }
+                },
+                DemoComponent = "NavigateTo"
+            },
+            new Feature
+            {
+                Id = "navlink-querystring",
+                Title = "NavLink Query String Handling",
+                Description = "NavLinkMatch.All now ignores query strings and fragments when determining active state, making navigation links more predictable and easier to use.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "NavLinkMatch.All ignores query parameters",
+                    "Consistent active state regardless of URL params",
+                    "Simplified navigation menu implementation",
+                    "Better for filtering and pagination scenarios"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "NavLink with Match.All",
+                        Code = @"<NavLink href=""/products"" Match=""NavLinkMatch.All"">
+    Products
+</NavLink>
+
+<!-- Active on:
+     /products
+     /products?category=electronics
+     /products?page=2
+     /products#featured
+-->",
+                        Language = "razor",
+                        FileName = "Navigation.razor"
+                    }
+                },
+                DemoComponent = "NavLinkQueryString"
+            },
+            new Feature
+            {
+                Id = "blazor-script-static-asset",
+                Title = "Blazor Script as Static Web Asset",
+                Description = "The Blazor framework script is now served as a static web asset with automatic compression and content fingerprinting for improved caching.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "Automatic Brotli/Gzip compression",
+                    "Content-based fingerprinting for cache busting",
+                    "Better browser caching and performance",
+                    "No configuration required"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "Automatic Optimization",
+                        Code = @"<!-- In .NET 10, this is automatically optimized -->
+<script src=""_framework/blazor.web.js""></script>
+
+<!-- Results in (automatic): -->
+<script src=""_framework/blazor.web.js?v=[hash]""></script>
+
+<!-- With automatic compression when supported by browser -->",
+                        Language = "html",
+                        FileName = "App.razor"
+                    }
+                }
+            },
+            new Feature
+            {
+                Id = "reconnection-ui",
+                Title = "Enhanced Reconnection UI Component",
+                Description = "New ReconnectModal component with improved reconnection state handling and Content Security Policy (CSP) compliance for better Blazor Server reliability.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "New ReconnectModal component",
+                    "CSP-compliant implementation",
+                    "Improved reconnection state messages",
+                    "Better user feedback during connection issues"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "Custom Reconnection UI",
+                        Code = @"<!-- In App.razor or MainLayout.razor -->
+<HeadOutlet />
+<ReconnectModal />
+
+<!-- Customizable reconnection states:
+     - Attempting to reconnect
+     - Reconnecting...
+     - Connection failed
+-->
+
+@* Or customize completely *@
+<div id=""components-reconnect-modal"">
+    <!-- Your custom UI -->
+</div>",
+                        Language = "razor",
+                        FileName = "MainLayout.razor"
+                    }
+                }
+            },
+            new Feature
+            {
+                Id = "js-interop-enhancements",
+                Title = "JavaScript Interop Enhancements",
+                Description = "New methods for creating JavaScript object instances and reading/modifying properties directly from .NET, simplifying JavaScript interop scenarios.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "Create JS objects from .NET",
+                    "Read and modify JS properties directly",
+                    "Improved type safety",
+                    "Better async/await support"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "JS Interop Enhancements",
+                        Code = @"@inject IJSRuntime JS
+
+@code {
+    private async Task WorkWithJSObjects()
+    {
+        // Create a new JS object instance
+        var jsObject = await JS.InvokeAsync<IJSObjectReference>(
+            ""createObject"", ""options""
+        );
+
+        // Read property value
+        var propertyValue = await jsObject.InvokeAsync<string>(
+            ""getProperty"", ""propertyName""
+        );
+
+        // Modify property
+        await jsObject.InvokeVoidAsync(
+            ""setProperty"", ""propertyName"", newValue
+        );
+    }
+}",
+                        Language = "csharp",
+                        FileName = "JSInteropExample.razor"
+                    }
+                }
+            },
+            new Feature
+            {
+                Id = "route-template-highlighting",
+                Title = "Route Template Syntax Highlighting",
+                Description = "Visual Studio and Visual Studio Code now provide syntax highlighting for route template attributes, making routing patterns easier to read and write.",
+                IsNew = true,
+                Highlights = new List<string>
+                {
+                    "IDE syntax highlighting for @page directives",
+                    "Color-coded route parameters",
+                    "Better visibility of optional and constraint syntax",
+                    "Improved developer experience"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Label = "Enhanced Route Highlighting",
+                        Code = @"@* Route parameters, constraints, and optional params are now highlighted *@
+
+@page ""/products/{id:int}""
+@page ""/categories/{category}/items/{itemId:guid}""
+@page ""/blog/{year:int}/{month:int}/{day:int}/{slug?}""
+@page ""/search/{*catchAll}""
+
+<PageTitle>Product @Id</PageTitle>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+}",
+                        Language = "razor",
+                        FileName = "ProductDetails.razor"
+                    }
+                }
+            }
+        };
     }
 }

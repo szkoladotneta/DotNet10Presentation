@@ -10,4 +10,6 @@ public class Feature
     public string? DemoComponent { get; set; }
     public bool IsNew { get; set; }
     public string? ExecutableCode { get; set; }
+    public string? DemoUrl { get; set; }
+    public string? DemoLabel { get; set; }
 }

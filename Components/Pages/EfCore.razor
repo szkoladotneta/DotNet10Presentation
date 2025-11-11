@@ -43,6 +43,331 @@
 
     protected override void OnInitialized()
     {
-        // TODO: Add EF Core features after .NET Conf announcement
+        features = new List<Feature>
+        {
+            new Feature
+            {
+                Title = "Vector Search Support",
+                Description = "Native support for storing and querying vector embeddings in Azure SQL and SQL Server, enabling AI-powered semantic search scenarios.",
+                Highlights = new List<string>
+                {
+                    "Native vector storage in SQL Server",
+                    "Efficient similarity search with cosine distance",
+                    "Perfect for RAG (Retrieval Augmented Generation) patterns",
+                    "Seamless integration with AI/ML workloads"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Vector Search Example",
+                        Code = @"// Store vector embeddings
+public class Blog
+{
+    public int Id { get; set; }
+    public string Content { get; set; }
+    public SqlVector<float> Embedding { get; set; }
+}
+
+// Query using vector distance
+var searchVector = GetEmbedding(searchText);
+var results = await context.Blogs
+    .OrderBy(b => EF.Functions.VectorDistance(""cosine"", b.Embedding, searchVector))
+    .Take(5)
+    .ToListAsync();"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Native JSON Column Support",
+                Description = "Direct mapping of complex types to native JSON columns in Azure SQL and SQL Server for efficient document storage and querying.",
+                Highlights = new List<string>
+                {
+                    "More efficient than JSON string serialization",
+                    "Native database JSON indexing and querying",
+                    "Better performance for document-style data",
+                    "Type-safe property access in LINQ queries"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "JSON Column Mapping",
+                        Code = @"// Map complex type to JSON column
+public class Blog
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public BlogDetails Details { get; set; }
+}
+
+public class BlogDetails
+{
+    public string Author { get; set; }
+    public List<string> Tags { get; set; }
+    public Dictionary<string, string> Metadata { get; set; }
+}
+
+// Configure JSON mapping
+modelBuilder.Entity<Blog>()
+    .ComplexProperty(b => b.Details, bd => bd.ToJson());
+
+// Query JSON properties
+var blogs = await context.Blogs
+    .Where(b => b.Details.Tags.Contains(""efcore""))
+    .ToListAsync();"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Named Query Filters",
+                Description = "Define multiple named query filters per entity type and selectively enable/disable them, providing flexible multi-tenancy and soft delete scenarios.",
+                Highlights = new List<string>
+                {
+                    "Better organization of filter logic",
+                    "Selective filter disabling by name",
+                    "Cleaner multi-tenancy implementation",
+                    "More flexible than single global filter"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Named Query Filters",
+                        Code = @"// Define multiple named filters
+modelBuilder.Entity<Blog>()
+    .HasQueryFilter(""SoftDelete"", b => !b.IsDeleted)
+    .HasQueryFilter(""Tenant"", b => b.TenantId == currentTenantId)
+    .HasQueryFilter(""Active"", b => b.IsActive);
+
+// Disable specific filters
+var allBlogs = await context.Blogs
+    .IgnoreQueryFilter(""SoftDelete"")
+    .ToListAsync();
+
+// Or ignore all filters
+var allBlogsIncludingDeleted = await context.Blogs
+    .IgnoreQueryFilters()
+    .ToListAsync();"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "ExecuteUpdate Enhancements",
+                Description = "Support for regular lambda expressions (not just expression trees) in ExecuteUpdate, enabling dynamic property updates based on runtime conditions.",
+                Highlights = new List<string>
+                {
+                    "More flexible update logic with conditionals",
+                    "Single database roundtrip for complex updates",
+                    "Better performance than loading entities",
+                    "Cleaner code for dynamic update scenarios"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Dynamic ExecuteUpdate",
+                        Code = @"// Dynamic updates with conditional logic
+await context.Blogs
+    .Where(b => b.Category == ""Technology"")
+    .ExecuteUpdateAsync(s =>
+    {
+        s.SetProperty(b => b.LastModified, DateTime.UtcNow);
+
+        if (shouldUpdateViews)
+        {
+            s.SetProperty(b => b.Views, b => b.Views + 1);
+        }
+
+        if (shouldResetRating)
+        {
+            s.SetProperty(b => b.Rating, 0);
+        }
+
+        return s;
+    });"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "LeftJoin and RightJoin Support",
+                Description = "Direct LINQ support for LEFT JOIN and RIGHT JOIN operations without complex GroupJoin workarounds.",
+                Highlights = new List<string>
+                {
+                    "More intuitive join syntax",
+                    "No need for DefaultIfEmpty() workarounds",
+                    "Cleaner LINQ queries",
+                    "Better SQL generation"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Left and Right Joins",
+                        Code = @"// Left join with new syntax
+var result = await context.Blogs
+    .LeftJoin(
+        context.Posts,
+        blog => blog.Id,
+        post => post.BlogId,
+        (blog, post) => new { Blog = blog, Post = post })
+    .ToListAsync();
+
+// Right join
+var rightJoinResult = await context.Posts
+    .RightJoin(
+        context.Blogs,
+        post => post.BlogId,
+        blog => blog.Id,
+        (post, blog) => new { Post = post, Blog = blog })
+    .ToListAsync();"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Complex Types Improvements",
+                Description = "Enhanced support for complex types including optional complex types, struct support, and better JSON mapping capabilities.",
+                Highlights = new List<string>
+                {
+                    "Better modeling of optional nested data",
+                    "Value type support for performance",
+                    "More flexible document modeling",
+                    "Improved table splitting scenarios"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Complex Types",
+                        Code = @"// Optional complex type
+public class Blog
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public Address? ShippingAddress { get; set; } // Can be null
+}
+
+// Struct complex type
+public struct Coordinates
+{
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
+}
+
+public class Location
+{
+    public int Id { get; set; }
+    public Coordinates Position { get; set; }
+}
+
+// Configure complex type
+modelBuilder.Entity<Blog>()
+    .ComplexProperty(b => b.ShippingAddress);"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Improved LINQ Translation",
+                Description = "Better translation of complex LINQ queries including aggregate functions, string operations, and mathematical functions.",
+                Highlights = new List<string>
+                {
+                    "More LINQ expressions translate to SQL",
+                    "Fewer client-side evaluations",
+                    "Better query performance",
+                    "More natural C# code in queries"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Complex LINQ Translation",
+                        Code = @"// Complex aggregation now translates to SQL
+var stats = await context.Posts
+    .GroupBy(p => p.Category)
+    .Select(g => new
+    {
+        Category = g.Key,
+        AvgWordCount = g.Average(p => p.Content.Split(' ').Length),
+        MaxTitleLength = g.Max(p => p.Title.Length),
+        HasLongPosts = g.Any(p => p.Content.Length > 5000)
+    })
+    .ToListAsync();
+
+// String operations in queries
+var blogs = await context.Blogs
+    .Where(b => b.Name.ToLower().Contains(""entity""))
+    .Select(b => new
+    {
+        b.Name,
+        UpperName = b.Name.ToUpper(),
+        NameLength = b.Name.Length
+    })
+    .ToListAsync();"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "HierarchyId Improvements",
+                Description = "Enhanced support for hierarchical data with HierarchyId type, including better querying and manipulation of tree structures.",
+                Highlights = new List<string>
+                {
+                    "Efficient tree structure queries",
+                    "Built-in hierarchical operations",
+                    "Better performance for organizational charts",
+                    "Native SQL Server HierarchyId support"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "HierarchyId Usage",
+                        Code = @"// Define hierarchical entity
+public class Category
+{
+    public int Id { get; set; }
+    public string Name { get; set; }
+    public HierarchyId Path { get; set; }
+}
+
+// Query hierarchical data
+var electronics = await context.Categories
+    .FirstAsync(c => c.Name == ""Electronics"");
+
+// Get all descendants
+var subCategories = await context.Categories
+    .Where(c => c.Path.IsDescendantOf(electronics.Path))
+    .ToListAsync();
+
+// Get direct children only
+var directChildren = await context.Categories
+    .Where(c => c.Path.GetAncestor(1) == electronics.Path)
+    .ToListAsync();"
+                    }
+                },
+                IsNew = true
+            }
+        };
     }
 }

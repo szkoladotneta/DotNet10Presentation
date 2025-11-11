@@ -43,6 +43,533 @@
 
     protected override void OnInitialized()
     {
-        // TODO: Add MAUI features after .NET Conf announcement
+        features = new List<Feature>
+        {
+            new Feature
+            {
+                Title = "XAML Source Generator",
+                Description = "Compile-time XAML generation improves build performance and provides better tooling support. The source generator creates strongly-typed code, reducing runtime overhead and enabling better IDE integration.",
+                Highlights = new List<string>
+                {
+                    "Faster build times with compile-time generation",
+                    "Strongly-typed XAML bindings",
+                    "Better IntelliSense and refactoring support",
+                    "Reduced runtime overhead"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "xml",
+                        Label = "Enable XAML Source Generator",
+                        Code = @"<!-- Add to your .csproj file -->
+<Project Sdk=""Microsoft.NET.Sdk"">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-android;net10.0-ios</TargetFrameworks>
+
+    <!-- Enable XAML Source Generator -->
+    <MauiXamlInflator>SourceGen</MauiXamlInflator>
+  </PropertyGroup>
+</Project>"
+                    },
+                    new CodeSample
+                    {
+                        Language = "xml",
+                        Label = "Cleaner XAML with Source Gen",
+                        Code = @"<!-- XAML is compiled to strongly-typed code -->
+<ContentPage xmlns=""http://schemas.microsoft.com/dotnet/2021/maui""
+             x:Class=""MyApp.MainPage"">
+    <StackLayout>
+        <Label x:Name=""TitleLabel""
+               Text=""Welcome to .NET MAUI 10"" />
+        <Button x:Name=""ClickButton""
+                Text=""Click Me""
+                Clicked=""OnButtonClicked"" />
+    </StackLayout>
+</ContentPage>
+
+<!-- Code-behind has strongly-typed access -->
+<!-- public partial class MainPage : ContentPage
+{
+    void OnButtonClicked(object sender, EventArgs e)
+    {
+        // TitleLabel and ClickButton are strongly typed
+        TitleLabel.Text = ""Button clicked!"";
+    }
+} -->"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Implicit XML Namespaces",
+                Description = "Reduce XAML boilerplate with automatic namespace imports. Global namespace definitions eliminate repetitive xmlns declarations, making XAML cleaner and more maintainable.",
+                Highlights = new List<string>
+                {
+                    "Cleaner XAML with fewer namespace declarations",
+                    "Global namespace configuration",
+                    "Automatic namespace resolution",
+                    "Better code organization"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "xml",
+                        Label = "Before - Explicit Namespaces",
+                        Code = @"<ContentPage xmlns=""http://schemas.microsoft.com/dotnet/2021/maui""
+             xmlns:x=""http://schemas.microsoft.com/winfx/2009/xaml""
+             xmlns:local=""clr-namespace:MyApp.Views""
+             xmlns:vm=""clr-namespace:MyApp.ViewModels"">
+    <ContentPage.BindingContext>
+        <vm:MainViewModel />
+    </ContentPage.BindingContext>
+    <local:CustomView />
+</ContentPage>"
+                    },
+                    new CodeSample
+                    {
+                        Language = "xml",
+                        Label = "After - Implicit Namespaces",
+                        Code = @"<!-- Configure in MauiProgram.cs or project file -->
+<!-- No xmlns declarations needed for common namespaces -->
+<ContentPage>
+    <ContentPage.BindingContext>
+        <MainViewModel />
+    </ContentPage.BindingContext>
+    <CustomView />
+</ContentPage>"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Layout Performance Diagnostics",
+                Description = "Comprehensive layout performance monitoring with zero-allocation instrumentation. Track measure/arrange operations, identify performance bottlenecks, and optimize your UI layouts.",
+                Highlights = new List<string>
+                {
+                    "Zero-allocation performance tracking",
+                    "Measure and arrange operation metrics",
+                    "Duration tracking for layout operations",
+                    "Contextual performance tagging"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Enable Layout Diagnostics",
+                        Code = @"using Microsoft.Maui.Diagnostics;
+
+// In MauiProgram.cs
+public static MauiApp CreateMauiApp()
+{
+    var builder = MauiApp.CreateBuilder();
+    builder
+        .UseMauiApp<App>()
+        .ConfigureDiagnostics(diagnostics =>
+        {
+            // Enable layout performance tracking
+            diagnostics.EnableLayoutPerformanceMonitoring = true;
+
+            // Track measure/arrange operations
+            diagnostics.TrackMeasureArrange = true;
+        });
+
+    return builder.Build();
+}"
+                    },
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Access Performance Metrics",
+                        Code = @"// Access layout performance data
+public class PerformanceMonitor
+{
+    public void AnalyzeLayoutPerformance()
+    {
+        var metrics = LayoutPerformance.GetMetrics();
+
+        foreach (var metric in metrics)
+        {
+            Console.WriteLine($""Layout: {metric.LayoutName}"");
+            Console.WriteLine($""Measure Count: {metric.MeasureCount}"");
+            Console.WriteLine($""Arrange Count: {metric.ArrangeCount}"");
+            Console.WriteLine($""Total Duration: {metric.TotalDuration}ms"");
+        }
+    }
+}"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "SafeArea Enhancements",
+                Description = "Improved SafeAreaEdges control provides more precise management of safe area behavior. Configure granular safe area regions for layouts, content views, and pages across all platforms.",
+                Highlights = new List<string>
+                {
+                    "Granular safe area region configuration",
+                    "Works across layouts and content views",
+                    "Better notch/island handling",
+                    "Cross-platform consistency"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "xml",
+                        Label = "SafeArea Configuration",
+                        Code = @"<ContentPage xmlns=""http://schemas.microsoft.com/dotnet/2021/maui"">
+    <!-- Respect safe areas on all sides -->
+    <Grid Padding=""20"">
+        <Grid.Margin>
+            <OnPlatform x:TypeArguments=""Thickness"">
+                <On Platform=""iOS"" Value=""0,20,0,0"" />
+            </OnPlatform>
+        </Grid.Margin>
+
+        <!-- Full-width image ignoring top safe area -->
+        <Image Source=""header.jpg""
+               Aspect=""AspectFill""
+               Margin=""0,-20,0,0"" />
+
+        <!-- Content respecting safe areas -->
+        <ScrollView>
+            <VerticalStackLayout Padding=""20"">
+                <Label Text=""Content here respects safe areas"" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Secondary Toolbar Items (iOS/macOS)",
+                Description = "iOS and macOS now support secondary toolbar items following modern design patterns. Automatic grouping of secondary items with customizable icons and priority ordering.",
+                Highlights = new List<string>
+                {
+                    "Native iOS/macOS toolbar support",
+                    "Automatic secondary item grouping",
+                    "Customizable icon and ordering",
+                    "Modern platform design patterns"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "xml",
+                        Label = "Secondary Toolbar Items",
+                        Code = @"<ContentPage>
+    <ContentPage.ToolbarItems>
+        <!-- Primary toolbar items -->
+        <ToolbarItem Text=""Save""
+                     IconImageSource=""save.png""
+                     Order=""Primary""
+                     Priority=""0"" />
+
+        <ToolbarItem Text=""Share""
+                     IconImageSource=""share.png""
+                     Order=""Primary""
+                     Priority=""1"" />
+
+        <!-- Secondary toolbar items (iOS/macOS) -->
+        <ToolbarItem Text=""Settings""
+                     Order=""Secondary""
+                     Priority=""0"" />
+
+        <ToolbarItem Text=""Help""
+                     Order=""Secondary""
+                     Priority=""1"" />
+
+        <ToolbarItem Text=""About""
+                     Order=""Secondary""
+                     Priority=""2"" />
+    </ContentPage.ToolbarItems>
+
+    <Label Text=""Secondary items appear in overflow menu on iOS/macOS"" />
+</ContentPage>"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "SearchBar Enhancements",
+                Description = "New SearchBar features including customizable icon colors, return key types, and improved platform-specific behavior for better user experience.",
+                Highlights = new List<string>
+                {
+                    "Customizable search icon color",
+                    "Configurable return key type",
+                    "Better keyboard integration",
+                    "Platform-specific styling options"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "xml",
+                        Label = "Enhanced SearchBar",
+                        Code = @"<ContentPage>
+    <VerticalStackLayout Padding=""20"">
+        <!-- SearchBar with custom icon color -->
+        <SearchBar Placeholder=""Search products...""
+                   PlaceholderColor=""Gray""
+                   TextColor=""Black""
+                   CancelButtonColor=""Red""
+                   SearchButtonPressed=""OnSearchButtonPressed"">
+            <SearchBar.Behaviors>
+                <!-- Configure return key -->
+                <mct:SearchBarReturnKeyTypeBehavior
+                    ReturnKeyType=""Search"" />
+            </SearchBar.Behaviors>
+        </SearchBar>
+
+        <!-- SearchBar with different styling -->
+        <SearchBar Placeholder=""Filter results...""
+                   PlaceholderColor=""#999""
+                   BackgroundColor=""#F5F5F5""
+                   TextChanged=""OnSearchTextChanged"" />
+    </VerticalStackLayout>
+</ContentPage>"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Switch Off-State Color Control",
+                Description = "Control the appearance of Switch controls in their off state with new color customization options for better brand consistency and theming.",
+                Highlights = new List<string>
+                {
+                    "Customizable off-state thumb color",
+                    "Better theme integration",
+                    "Brand consistency",
+                    "Cross-platform styling"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "xml",
+                        Label = "Styled Switch Controls",
+                        Code = @"<VerticalStackLayout Padding=""20"" Spacing=""15"">
+    <!-- Switch with custom off-state color -->
+    <HorizontalStackLayout Spacing=""10"">
+        <Switch x:Name=""NotificationSwitch""
+                OnColor=""Green""
+                ThumbColor=""White"" />
+        <Label Text=""Enable Notifications""
+               VerticalOptions=""Center"" />
+    </HorizontalStackLayout>
+
+    <!-- Themed switches -->
+    <HorizontalStackLayout Spacing=""10"">
+        <Switch OnColor=""#8A5DFF""
+                ThumbColor=""White""
+                IsToggled=""True"" />
+        <Label Text=""Dark Mode""
+               VerticalOptions=""Center"" />
+    </HorizontalStackLayout>
+
+    <HorizontalStackLayout Spacing=""10"">
+        <Switch OnColor=""#FF6B6B""
+                ThumbColor=""White"" />
+        <Label Text=""Auto-sync""
+               VerticalOptions=""Center"" />
+    </HorizontalStackLayout>
+</VerticalStackLayout>"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "HybridWebView JavaScript Improvements",
+                Description = "Enhanced JavaScript interaction in HybridWebView with better message passing, async/await support, and improved web request interception.",
+                Highlights = new List<string>
+                {
+                    "Improved JavaScript interop",
+                    "Async/await message passing",
+                    "Web request interception",
+                    "Better error handling"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "HybridWebView with JS Interop",
+                        Code = @"public partial class HybridPage : ContentPage
+{
+    public HybridPage()
+    {
+        InitializeComponent();
+
+        var hybridWebView = new HybridWebView
+        {
+            HybridRoot = ""wwwroot""
+        };
+
+        // Handle messages from JavaScript
+        hybridWebView.JSInvokeTarget = new MyJSInvokeTarget();
+
+        Content = hybridWebView;
+    }
+}
+
+public class MyJSInvokeTarget
+{
+    // Called from JavaScript
+    public async Task<string> GetDataAsync(string query)
+    {
+        // Fetch data from API
+        var data = await FetchDataAsync(query);
+        return data;
+    }
+
+    public void LogMessage(string message)
+    {
+        Console.WriteLine($""JS Log: {message}"");
+    }
+}"
+                    },
+                    new CodeSample
+                    {
+                        Language = "javascript",
+                        Label = "JavaScript Side",
+                        Code = @"// Call C# methods from JavaScript
+async function fetchUserData(userId) {
+    try {
+        // Invoke C# method
+        const data = await window.HybridWebView
+            .InvokeDotNetAsync('GetDataAsync', userId);
+
+        console.log('Received:', data);
+        return JSON.parse(data);
+    } catch (error) {
+        window.HybridWebView
+            .InvokeDotNet('LogMessage', `Error: ${error}`);
+    }
+}"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = ".NET Aspire Integration",
+                Description = "New project templates for .NET Aspire integration bring simplified telemetry, service discovery, and OpenTelemetry metrics to MAUI applications.",
+                Highlights = new List<string>
+                {
+                    "Built-in OpenTelemetry support",
+                    "Service discovery configuration",
+                    "Simplified telemetry setup",
+                    "Cloud-native app patterns"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Aspire Integration Setup",
+                        Code = @"using Microsoft.Extensions.DependencyInjection;
+using OpenTelemetry;
+using OpenTelemetry.Metrics;
+
+public static class MauiProgram
+{
+    public static MauiApp CreateMauiApp()
+    {
+        var builder = MauiApp.CreateBuilder();
+        builder
+            .UseMauiApp<App>()
+            .ConfigureServices(services =>
+            {
+                // Add Aspire service defaults
+                services.AddServiceDefaults();
+
+                // Configure OpenTelemetry
+                services.AddOpenTelemetry()
+                    .WithMetrics(metrics =>
+                    {
+                        metrics.AddRuntimeInstrumentation()
+                               .AddHttpClientInstrumentation();
+                    });
+            });
+
+        return builder.Build();
+    }
+}"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Async Animation Methods",
+                Description = "Legacy animation methods deprecated in favor of modern async/await animation APIs. Better integration with modern C# patterns and improved animation control.",
+                Highlights = new List<string>
+                {
+                    "Modern async/await animation APIs",
+                    "Better cancellation support",
+                    "Improved animation chaining",
+                    "Cleaner animation code"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Async Animations",
+                        Code = @"public partial class AnimatedPage : ContentPage
+{
+    public async Task AnimateElementAsync(VisualElement element)
+    {
+        // Modern async animation
+        await element.FadeTo(0, 250);
+        await element.ScaleTo(1.2, 250);
+        await element.ScaleTo(1.0, 250);
+        await element.FadeTo(1, 250);
+    }
+
+    public async Task ComplexAnimationAsync(CancellationToken ct)
+    {
+        try
+        {
+            // Parallel animations
+            await Task.WhenAll(
+                MyImage.TranslateTo(100, 0, 500),
+                MyImage.RotateTo(360, 500),
+                MyLabel.FadeTo(0.5, 500)
+            );
+
+            // Sequential animations with cancellation
+            ct.ThrowIfCancellationRequested();
+            await MyImage.TranslateTo(0, 0, 500);
+
+            ct.ThrowIfCancellationRequested();
+            await MyImage.RotateTo(0, 500);
+
+            await MyLabel.FadeTo(1, 500);
+        }
+        catch (TaskCanceledException)
+        {
+            // Animation cancelled - reset state
+            MyImage.TranslationX = 0;
+            MyImage.Rotation = 0;
+        }
+    }
+}"
+                    }
+                },
+                IsNew = true
+            }
+        };
     }
 }

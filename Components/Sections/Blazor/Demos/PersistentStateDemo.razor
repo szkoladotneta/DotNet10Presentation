@@ -1,0 +1,66 @@
+@using Microsoft.AspNetCore.Components.Web
+@inject PersistentComponentState ApplicationState
+@rendermode InteractiveServer
+
+<link rel="stylesheet" href="Components/Sections/Blazor/Demos/_demos.css" />
+
+<div class="demo-container">
+    <h4>Persistent Component State Demo</h4>
+    <p>State persists across pre-rendering using [PersistentState] attribute</p>
+
+    <div class="state-demo">
+        <div class="input-group">
+            <label>Your Name:</label>
+            <input @bind="userName" @bind:event="oninput" class="demo-input" placeholder="Enter your name" />
+        </div>
+
+        <div class="input-group">
+            <label>Counter Value:</label>
+            <div class="counter-controls">
+                <button @onclick="DecrementCounter" class="btn-counter">-</button>
+                <span class="counter-value">@counterValue</span>
+                <button @onclick="IncrementCounter" class="btn-counter">+</button>
+            </div>
+        </div>
+
+        <div class="state-display">
+            <h5>Current State:</h5>
+            <pre>Name: @(string.IsNullOrEmpty(userName) ? "(not set)" : userName)
+Counter: @counterValue
+Last Updated: @lastUpdated.ToString("HH:mm:ss")</pre>
+        </div>
+
+        <div class="info-box">
+            <p>💡 This state would persist during pre-rendering with the [PersistentState] attribute</p>
+            <p>In a real scenario, this data survives the transition from pre-rendering to interactive mode</p>
+        </div>
+    </div>
+</div>
+
+@code {
+    // In .NET 10, you can use [PersistentState] attribute
+    // [PersistentState]
+    private string userName = string.Empty;
+
+    // [PersistentState]
+    private int counterValue = 0;
+
+    private DateTime lastUpdated = DateTime.Now;
+
+    private void IncrementCounter()
+    {
+        counterValue++;
+        lastUpdated = DateTime.Now;
+    }
+
+    private void DecrementCounter()
+    {
+        counterValue--;
+        lastUpdated = DateTime.Now;
+    }
+
+    protected override void OnInitialized()
+    {
+        lastUpdated = DateTime.Now;
+    }
+}

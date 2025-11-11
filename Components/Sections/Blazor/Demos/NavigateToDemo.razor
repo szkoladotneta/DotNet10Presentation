@@ -1,0 +1,65 @@
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<link rel="stylesheet" href="Components/Sections/Blazor/Demos/_demos.css" />
+
+<div class="demo-container">
+    <h4>NavigateTo Behavior Demo</h4>
+    <p>In .NET 10, same-page navigation doesn't scroll to top</p>
+
+    <div class="navigate-demo">
+        <div class="section" id="section-top">
+            <h5>Section 1 (Top)</h5>
+            <p>This is the top section. Try clicking the buttons below to navigate within the same page.</p>
+
+            <div class="button-group">
+                <button @onclick='() => NavigateToSection("#section-middle")' class="demo-button">
+                    Go to Section 2
+                </button>
+                <button @onclick='() => NavigateToSection("?tab=2")' class="demo-button">
+                    Change Query String
+                </button>
+            </div>
+        </div>
+
+        <div class="section spacer"></div>
+
+        <div class="section" id="section-middle">
+            <h5>Section 2 (Middle)</h5>
+            <p>Middle section content. Notice how the page doesn't scroll to top when navigating.</p>
+
+            <div class="button-group">
+                <button @onclick='() => NavigateToSection("#section-bottom")' class="demo-button">
+                    Go to Section 3
+                </button>
+                <button @onclick='() => NavigateToSection("")' class="demo-button">
+                    Clear Fragment
+                </button>
+            </div>
+        </div>
+
+        <div class="section spacer"></div>
+
+        <div class="section" id="section-bottom">
+            <h5>Section 3 (Bottom)</h5>
+            <p>Bottom section. In previous versions, navigation would scroll to top. Not anymore!</p>
+
+            <button @onclick='() => NavigateToSection("#section-top")' class="demo-button">
+                Back to Top
+            </button>
+        </div>
+
+        <div class="info-box">
+            <p>✨ <strong>What's New:</strong> NavigateTo no longer scrolls to the top during same-page navigations</p>
+            <p>This improves UX for query string updates, fragment changes, and state updates</p>
+        </div>
+    </div>
+</div>
+
+@code {
+    private void NavigateToSection(string urlSuffix)
+    {
+        var baseUrl = Navigation.Uri.Split('#', '?')[0];
+        Navigation.NavigateTo(baseUrl + urlSuffix, forceLoad: false);
+    }
+}

@@ -39,6 +39,17 @@
         </div>
     }
 
+    @* Add live demo link if available *@
+    @if (!string.IsNullOrEmpty(Feature.DemoUrl))
+    {
+        <div class="demo-link-section">
+            <a href="@Feature.DemoUrl" target="_blank" class="demo-link-button">
+                <span class="link-icon">🚀</span>
+                <span>@(Feature.DemoLabel ?? "Try Live Demo")</span>
+            </a>
+        </div>
+    }
+
     @* Add interactive playground if executable code is available *@
     @if (!string.IsNullOrEmpty(Feature.ExecutableCode))
     {

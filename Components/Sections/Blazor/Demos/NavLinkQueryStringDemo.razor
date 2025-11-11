@@ -1,0 +1,52 @@
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+@implements IDisposable
+
+<link rel="stylesheet" href="Components/Sections/Blazor/Demos/_demos.css" />
+
+<div class="demo-container">
+    <h4>NavLink Query String Handling</h4>
+    <p>NavLinkMatch.All now ignores query strings and fragments</p>
+
+    <div class="nav-demo">
+        <NavLink href="/blazor" Match="NavLinkMatch.All" class="demo-nav-link">
+            Blazor Page (Match.All)
+        </NavLink>
+        <NavLink href="/blazor?tab=demos" class="demo-nav-link">
+            Blazor with Query
+        </NavLink>
+        <NavLink href="/blazor#section1" class="demo-nav-link">
+            Blazor with Fragment
+        </NavLink>
+    </div>
+
+    <div class="current-url">
+        <strong>Current URL:</strong> @currentPath
+    </div>
+
+    <div class="info-box">
+        <p>✨ In .NET 10, NavLinkMatch.All ignores query strings and fragments when determining active state.</p>
+        <p>All three links above will be marked as active on the /blazor page, regardless of query parameters.</p>
+    </div>
+</div>
+
+@code {
+    private string currentPath = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        currentPath = Navigation.Uri;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        currentPath = e.Location;
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

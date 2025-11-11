@@ -4,6 +4,8 @@ using DotNet10Presentation.Models;
 using System.ComponentModel.DataAnnotations;
 using Scalar.AspNetCore;
 using Microsoft.AspNetCore.Http.HttpResults;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +28,22 @@ builder.Services.AddOpenApi(options =>
         return Task.CompletedTask;
     });
 });
+
+// Add OpenTelemetry with metrics export to Aspire Dashboard
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource.AddService("DotNet10Presentation"))
+    .WithMetrics(metrics =>
+    {
+        metrics
+            .AddAspNetCoreInstrumentation()
+            .AddHttpClientInstrumentation()
+            .AddRuntimeInstrumentation()
+            .AddOtlpExporter(options =>
+            {
+                // Aspire Dashboard default endpoint
+                options.Endpoint = new Uri("http://localhost:4317");
+            });
+    });
 
 var app = builder.Build();
 

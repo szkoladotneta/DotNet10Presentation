@@ -40,7 +40,7 @@
     }
 
     @* Add interactive playground for the last code sample *@
-    @if (Feature.CodeSamples.Any())
+    @if (Feature.ShowPlayground && Feature.CodeSamples.Any())
     {
         var lastSample = Feature.CodeSamples.Last();
         <InlinePlayground InitialCode="@GetExecutableCode(lastSample.Code)" />
@@ -54,7 +54,7 @@
     private string GetExecutableCode(string code)
     {
         // Add necessary code to make examples executable
-        if (code.Contains("nameof"))
+        if (code.Contains("List<>"))
         {
             return @"using System;
 using System.Collections.Generic;
@@ -62,31 +62,12 @@ using System.Collections.Generic;
 " + code + @"
 
 Console.WriteLine($""Type name: {name}"");
-if (code.Contains(""dictName""))
-    Console.WriteLine($""Dictionary name: {dictName}"");";
+Console.WriteLine($""Dictionary name: {dictName}"");";
         }
 
         if (code.Contains("Message"))
         {
-            return @"using System;
-
-public class Person
-{
-    " + code + @"
-}
-
-var person = new Person();
-person.Message = ""Hello, C# 14!"";
-Console.WriteLine(person.Message);
-
-try
-{
-    person.Message = null;
-}
-catch (ArgumentNullException ex)
-{
-    Console.WriteLine($""Caught: {ex.GetType().Name}"");
-}";
+            return code;
         }
 
         if (code.Contains("PersonExtensions"))

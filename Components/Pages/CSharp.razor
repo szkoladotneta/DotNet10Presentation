@@ -8,7 +8,7 @@
 <div class="section-page">
     <div class="section-hero">
         <div class="section-hero-content">
-            <div class="section-icon-large">🔷</div>
+            <img src="/images/csharp-logo.png" alt="C#" class="section-icon-large-img" />
             <h1>C# 14 Features</h1>
             <p>Explore the latest language features and improvements in C# 14</p>
         </div>
@@ -78,12 +78,25 @@ public string Message
                     new CodeSample
                     {
                         Label = "C# 14",
-                        Code = @"public string Message
+                        Code = @"public class Model
 {
-    get;
-    set => field = value ??
-        throw new ArgumentNullException(nameof(value));
-}"
+    public string Message
+    {
+        get;
+        set => field = value ?? throw new ArgumentNullException(nameof(value));
+    }
+    
+    public int Age
+    {
+        get => field;
+        set => field = value > 0 ? value : throw new ArgumentOutOfRangeException
+            (nameof(value), ""Age must be positive."");
+    }
+}
+
+Model model = new ();
+model.Age = -5;
+Console.WriteLine($""Age is {model.Age}"");"
                     }
                 }
             },
@@ -91,6 +104,7 @@ public string Message
             {
                 Id = "extension-members",
                 Title = "Extension Members",
+                ShowPlayground = false,
                 Description = "Enables declaring extension properties, methods, and static extensions for types without modifying the original source code. Extension members provide a more organized way to add functionality to existing types.",
                 IsNew = true,
                 Highlights = new List<string>
@@ -106,55 +120,28 @@ public string Message
                     {
                         Label = "Before C# 14 (Traditional)",
                         Code = @"// Traditional extension methods
-public class Person
+public static class StringExtensions
 {
-    public string Name { get; set; }
-    public int Age { get; set; }
-}
-
-public static class PersonExtensions
-{
-    public static bool IsAdult(this Person person)
+    public static bool IsEmail(this string value)
     {
-        return person.Age >= 18;
-    }
-
-    public static string GetGreeting(this Person person)
-    {
-        return $""Hello, I'm {person.Name} and I'm {person.Age} years old."";
-    }
-
-    public static Person CelebrateBirthday(this Person person)
-    {
-        person.Age++;
-        return person;
+        return !string.IsNullOrEmpty(value) &&
+               value.Contains('@') &&
+               value.IndexOf('.') > value.IndexOf('@');
     }
 }"
                     },
                     new CodeSample
                     {
-                        Label = "C# 14 Extension Members (Preview)",
+                        Label = "C# 14 Extension Members",
                         Code = @"// C# 14 Extension Members - More organized syntax
-// Note: Requires C# 14 preview features
-public class Person
+public static class StringExtensions
 {
-    public string Name { get; set; }
-    public int Age { get; set; }
-}
-
-public static class PersonExtensions
-{
-    // Extension property (cleaner syntax)
-    public static bool IsAdult(this Person person) => person.Age >= 18;
-
-    // Extension methods with fluent interface
-    public static string GetGreeting(this Person person) =>
-        $""Hello, I'm {person.Name} and I'm {person.Age} years old."";
-
-    public static Person CelebrateBirthday(this Person person)
+    extension(string value)
     {
-        person.Age++;
-        return person;
+        public bool IsEmail =>
+            !string.IsNullOrEmpty(value) &&
+            value.Contains('@') &&
+            value.IndexOf('.') > value.IndexOf('@');
     }
 }"
                     }
@@ -162,30 +149,45 @@ public static class PersonExtensions
             },
             new Feature
             {
-                Id = "implicit-span",
-                Title = "Implicit Span Conversions",
-                Description = "Enhanced support for Span<T> and ReadOnlySpan<T> with more natural programming and better type inference.",
+                Id = "null-conditional-assignment",
+                Title = "Null-Conditional Assignment",
+                Description = "The null-conditional member access operators, ?. and ?[], can now be used on the left hand side of an assignment or compound assignment, simplifying null checks before property assignments.",
                 IsNew = true,
                 Highlights = new List<string>
                 {
-                    "Improved performance in memory operations",
-                    "More natural programming with span types",
-                    "Better type inference",
-                    "Low-allocation scenarios"
+                    "Simplify null checks before assignment",
+                    "Works with compound assignment operators",
+                    "More concise and readable code",
+                    "Avoid unnecessary method calls when null"
                 },
                 CodeSamples = new List<CodeSample>
                 {
                     new CodeSample
                     {
+                        Label = "Before C# 14",
+                        Code = @"// Traditional null check before assignment
+if (customer is not null)
+{
+    customer.Order = GetCurrentOrder();
+}
+
+// Compound assignment also required null check
+if (counter is not null)
+{
+    counter.Value += 10;
+}"
+                    },
+                    new CodeSample
+                    {
                         Label = "C# 14",
-                        Code = @"// More natural span usage
-ReadOnlySpan<int> numbers = [1, 2, 3, 4, 5];
+                        Code = @"// Simplified with null-conditional assignment
+customer?.Order = GetCurrentOrder();
 
-// Implicit conversions
-Span<char> chars = ""Hello"";
+// Works with compound assignment operators
+customer?.Value += 10;
 
-Console.WriteLine($""Numbers: {numbers.Length}"");
-Console.WriteLine($""Chars: {chars.Length}"");"
+// Right side only evaluated if left side is not null
+customer?.LastUpdated = DateTime.UtcNow;"
                     }
                 }
             },
@@ -208,13 +210,13 @@ Console.WriteLine($""Chars: {chars.Length}"");"
                     {
                         Label = "Before C# 14",
                         Code = @"// Required a concrete type
-var name = nameof(List<int>); // ""List`1"""
+var name = nameof(List<int>);"
                     },
                     new CodeSample
                     {
                         Label = "C# 14",
                         Code = @"// Can use unbound generic
-var name = nameof(List<>); // ""List`1""
+var name = nameof(List<>);
 
 // Works with multiple type parameters
 var dictName = nameof(Dictionary<,>);"

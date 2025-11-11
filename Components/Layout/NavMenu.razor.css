@@ -66,6 +66,13 @@
     justify-content: center;
 }
 
+.nav-icon-img {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-right: 0.75rem;
+    object-fit: contain;
+}
+
 .nav-text {
     font-size: 0.95rem;
     font-weight: 500;

@@ -16,12 +16,6 @@
 
     <div class="section-content">
         <div class="container">
-            <div class="features-intro">
-                <p class="intro-text">
-                    Blazor in .NET 10 brings powerful new features for building interactive web applications,
-                    from improved state management to enhanced component behaviors and better developer experience.
-                </p>
-            </div>
 
             @foreach (var feature in features)
             {
@@ -47,7 +41,8 @@
                     @if (feature.CodeSamples.Any())
                     {
                         <div class="feature-code-samples">
-                            <div class="code-comparison">
+                            @* Use row layout for JS Interop to avoid horizontal scroll *@
+                            <div class="@(feature.Id == "js-interop-enhancements" ? "code-rows" : "code-comparison")">
                                 @foreach (var sample in feature.CodeSamples)
                                 {
                                     <div class="code-sample-section">
@@ -308,43 +303,104 @@
             {
                 Id = "js-interop-enhancements",
                 Title = "JavaScript Interop Enhancements",
-                Description = "New methods for creating JavaScript object instances and reading/modifying properties directly from .NET, simplifying JavaScript interop scenarios.",
+                Description = "Create JavaScript object instances using constructor functions, read and modify JS object properties directly from .NET with new InvokeConstructorAsync, GetValueAsync, and SetValueAsync methods. Both async and synchronous APIs available.",
                 IsNew = true,
                 Highlights = new List<string>
                 {
-                    "Create JS objects from .NET",
-                    "Read and modify JS properties directly",
-                    "Improved type safety",
-                    "Better async/await support"
+                    "InvokeConstructorAsync - create JS objects with 'new' operator",
+                    "GetValueAsync/SetValueAsync - read/write JS properties directly",
+                    "Synchronous variants for Blazor WebAssembly",
+                    "Support for data and accessor properties",
+                    "Cancellation tokens and timeout support"
                 },
                 CodeSamples = new List<CodeSample>
                 {
                     new CodeSample
                     {
-                        Label = "JS Interop Enhancements",
-                        Code = @"@inject IJSRuntime JS
+                        Label = "Async Constructor & Property Access",
+                        Code = @"@inject IJSRuntime JSRuntime
 
 @code {
-    private async Task WorkWithJSObjects()
+    private async Task CreateAndUseJSObjectAsync()
     {
-        // Create a new JS object instance
-        var jsObject = await JS.InvokeAsync<IJSObjectReference>(
-            ""createObject"", ""options""
+        // Create JS object instance with constructor
+        var classRef = await JSRuntime.InvokeConstructorAsync<IJSObjectReference>(
+            ""jsInterop.TestClass"", ""Blazor!""
         );
 
         // Read property value
-        var propertyValue = await jsObject.InvokeAsync<string>(
-            ""getProperty"", ""propertyName""
+        var text = await classRef.GetValueAsync<string>(""text"");
+
+        // Invoke method on the object
+        var textLength = await classRef.InvokeAsync<int>(""getTextLength"");
+
+        // Read from existing object property
+        var valueFromDataProperty = await JSRuntime.GetValueAsync<int>(
+            ""jsInterop.testObject.num""
         );
 
-        // Modify property
-        await jsObject.InvokeVoidAsync(
-            ""setProperty"", ""propertyName"", newValue
-        );
+        // Create or update property (creates if doesn't exist)
+        await JSRuntime.SetValueAsync(""jsInterop.testObject.num"", 30);
     }
 }",
                         Language = "csharp",
-                        FileName = "JSInteropExample.razor"
+                        FileName = "AsyncJSInterop.razor"
+                    },
+                    new CodeSample
+                    {
+                        Label = "Synchronous API (WebAssembly)",
+                        Code = @"@inject IJSRuntime JSRuntime
+
+@code {
+    private void CreateAndUseJSObjectSync()
+    {
+        var inProcRuntime = ((IJSInProcessRuntime)JSRuntime);
+
+        // Create JS object instance synchronously
+        var classRef = inProcRuntime.InvokeConstructor<IJSInProcessObjectReference>(
+            ""jsInterop.TestClass"", ""Blazor!""
+        );
+
+        // Read property synchronously
+        var text = classRef.GetValue<string>(""text"");
+
+        // Invoke method synchronously
+        var textLength = classRef.Invoke<int>(""getTextLength"");
+
+        // Read from existing object property
+        var valueFromDataProperty = inProcRuntime.GetValue<int>(
+            ""jsInterop.testObject.num""
+        );
+
+        // Create or update property synchronously
+        inProcRuntime.SetValue(""jsInterop.testObject.num"", 20);
+    }
+}",
+                        Language = "csharp",
+                        FileName = "SyncJSInterop.razor"
+                    },
+                    new CodeSample
+                    {
+                        Label = "JavaScript Side",
+                        Code = @"// wwwroot/js/jsInterop.js
+window.jsInterop = {
+    TestClass: class {
+        constructor(text) {
+            this.text = text;
+        }
+
+        getTextLength() {
+            return this.text.length;
+        }
+    },
+
+    testObject: {
+        num: 10,
+        message: ""Hello from JS""
+    }
+};",
+                        Language = "javascript",
+                        FileName = "jsInterop.js"
                     }
                 }
             }

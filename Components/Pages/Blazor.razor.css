@@ -224,6 +224,17 @@
     }
 }
 
+/* Row layout for JS Interop to avoid horizontal scroll */
+::deep .code-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+::deep .code-rows .code-sample-section {
+    width: 100%;
+}
+
 ::deep .code-sample-section {
     background: rgba(0, 0, 0, 0.3);
     border-radius: 0.5rem;

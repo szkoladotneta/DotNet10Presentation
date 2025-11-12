@@ -17,6 +17,13 @@ builder.Services.AddRazorComponents()
 builder.Services.AddScoped<CodeExecutionService>();
 builder.Services.AddScoped<PlaygroundModalService>();
 
+// Configure JSON serialization for OpenAPI 3.1 integer handling
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    // For proper type: integer in OpenAPI (not pattern-based strings)
+    options.SerializerOptions.NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.Strict;
+});
+
 // Add OpenAPI with 3.1 support
 builder.Services.AddOpenApi(options =>
 {
@@ -27,6 +34,7 @@ builder.Services.AddOpenApi(options =>
         document.Info.Description = "Sample Minimal API demonstrating .NET 10 features";
         return Task.CompletedTask;
     });
+    options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_1;
 });
 
 // Add OpenTelemetry with metrics export to Aspire Dashboard
@@ -65,6 +73,7 @@ app.MapRazorComponents<App>()
 
 // Map OpenAPI endpoints
 app.MapOpenApi();
+app.MapOpenApi("/openapi/swagger.yaml");
 
 // Add Scalar UI for API documentation
 app.MapScalarApiReference();
@@ -72,9 +81,9 @@ app.MapScalarApiReference();
 // In-memory product storage for demo
 var products = new List<ProductResponse>
 {
-    new (1, "Laptop", 1299.99m, "Electronics", DateTime.UtcNow.AddDays(-10)),
-    new (2, "Desk Chair", 299.99m, "Furniture", DateTime.UtcNow.AddDays(-5)),
-    new (3, "Coffee Mug", 12.99m, "Kitchen", DateTime.UtcNow.AddDays(-2))
+    new (1, "Laptop", "High-performance gaming laptop", 1299.99m, 15, "Electronics", DateTime.UtcNow.AddDays(-10)),
+    new (2, "Desk Chair", null, 299.99m, null, "Furniture", DateTime.UtcNow.AddDays(-5)),
+    new (3, "Coffee Mug", "Ceramic mug with logo", 12.99m, 50, "Kitchen", DateTime.UtcNow.AddDays(-2))
 };
 
 // Minimal API endpoints demonstrating .NET 10 features
@@ -82,7 +91,6 @@ app.MapGet("/api/products", () => TypedResults.Ok(products))
     .WithName("GetAllProducts")
     .WithSummary("Get all products")
     .WithDescription("Returns a list of all available products")
-    .WithTags("Products")
-    .WithOpenApi();
+    .WithTags("Products");
 
 app.Run();

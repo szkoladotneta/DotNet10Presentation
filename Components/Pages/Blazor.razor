@@ -8,7 +8,7 @@
 <div class="section-page">
     <div class="section-hero">
         <div class="section-hero-content">
-            <div class="section-icon-large">⚡</div>
+            <img src="/images/blazor.png" alt="Blazor" class="section-icon-large-img" />
             <h1>Blazor Features</h1>
             <p>Enhanced web UI with latest Blazor improvements in .NET 10</p>
         </div>
@@ -74,9 +74,6 @@
                                     break;
                                 case "NavLinkQueryString":
                                     <NavLinkQueryStringDemo />
-                                    break;
-                                case "PersistentState":
-                                    <PersistentStateDemo />
                                     break;
                                 case "NavigateTo":
                                     <NavigateToDemo />
@@ -168,8 +165,7 @@
                         Language = "csharp",
                         FileName = "MoviesList.razor"
                     }
-                },
-                DemoComponent = "PersistentState"
+                }
             },
             new Feature
             {
@@ -349,42 +345,6 @@
 }",
                         Language = "csharp",
                         FileName = "JSInteropExample.razor"
-                    }
-                }
-            },
-            new Feature
-            {
-                Id = "route-template-highlighting",
-                Title = "Route Template Syntax Highlighting",
-                Description = "Visual Studio and Visual Studio Code now provide syntax highlighting for route template attributes, making routing patterns easier to read and write.",
-                IsNew = true,
-                Highlights = new List<string>
-                {
-                    "IDE syntax highlighting for @page directives",
-                    "Color-coded route parameters",
-                    "Better visibility of optional and constraint syntax",
-                    "Improved developer experience"
-                },
-                CodeSamples = new List<CodeSample>
-                {
-                    new CodeSample
-                    {
-                        Label = "Enhanced Route Highlighting",
-                        Code = @"@* Route parameters, constraints, and optional params are now highlighted *@
-
-@page ""/products/{id:int}""
-@page ""/categories/{category}/items/{itemId:guid}""
-@page ""/blog/{year:int}/{month:int}/{day:int}/{slug?}""
-@page ""/search/{*catchAll}""
-
-<PageTitle>Product @Id</PageTitle>
-
-@code {
-    [Parameter]
-    public int Id { get; set; }
-}",
-                        Language = "razor",
-                        FileName = "ProductDetails.razor"
                     }
                 }
             }

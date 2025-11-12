@@ -7,7 +7,7 @@
 <div class="section-page">
     <div class="section-hero">
         <div class="section-hero-content">
-            <div class="section-icon-large">🗄️</div>
+            <img src="/images/ef-unicorn.png" alt="EF Core" class="section-icon-large-img" />
             <h1>EF Core Features</h1>
             <p>Database access and ORM enhancements in Entity Framework Core</p>
         </div>
@@ -48,7 +48,7 @@
             new Feature
             {
                 Title = "Vector Search Support",
-                Description = "Native support for storing and querying vector embeddings in Azure SQL and SQL Server, enabling AI-powered semantic search scenarios.",
+                Description = "Native support for storing and querying vector embeddings in Azure SQL Database and SQL Server 2025, enabling AI-powered semantic search and RAG (Retrieval Augmented Generation) patterns.",
                 Highlights = new List<string>
                 {
                     "Native vector storage in SQL Server",
@@ -83,7 +83,7 @@ var results = await context.Blogs
             new Feature
             {
                 Title = "Native JSON Column Support",
-                Description = "Direct mapping of complex types to native JSON columns in Azure SQL and SQL Server for efficient document storage and querying.",
+                Description = "Direct mapping of complex types to native JSON columns in Azure SQL Database and SQL Server 2025, providing efficient document storage and querying with better performance than string serialization.",
                 Highlights = new List<string>
                 {
                     "More efficient than JSON string serialization",

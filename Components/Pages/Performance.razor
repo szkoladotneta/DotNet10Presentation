@@ -47,7 +47,7 @@
                     {
                         Language = "csharp",
                         Label = "Escape Analysis Example",
-                        Code = @"// Before: Delegate allocated on heap
+                        Code = @"// JIT can now stack-allocate delegates and closures
 public void ProcessData(int[] data)
 {
     // This delegate may now be stack-allocated
@@ -392,7 +392,7 @@ public class MyCustomTask : Task
             new Feature
             {
                 Title = "Enhanced File-Based Apps",
-                Description = "File-based apps (C# scripts) now support native AOT compilation, project references, and better runtime path access. Makes scripting more powerful and flexible.",
+                Description = "File-based apps (C# scripts) now support native AOT compilation, project references, and improved runtime path access. This makes C# scripting more powerful and flexible for automation tasks.",
                 Highlights = new List<string>
                 {
                     "Native AOT support for scripts",

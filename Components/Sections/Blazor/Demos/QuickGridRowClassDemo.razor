@@ -1,14 +1,12 @@
 @using Microsoft.AspNetCore.Components.QuickGrid
 @rendermode InteractiveServer
 
-<link rel="stylesheet" href="Components/Sections/Blazor/Demos/_demos.css" />
-
 <div class="demo-container">
     <h4>QuickGrid with RowClass & Column Options</h4>
     <p>Try filtering by clicking column headers, and notice how options auto-close with HideColumnOptionsAsync()</p>
 
-    <QuickGrid @ref="taskGrid" Items="@filteredTasks" Class="demo-grid" RowClass="@((Func<TaskItem, string>)GetRowClass)">
-        <PropertyColumn Property="@(t => t.Title)" Title="Task" Sortable="true">
+    <QuickGrid @ref="taskGrid" Items="@filteredTasks" Class="demo-grid" RowClass="GetRowCssClass">
+        <PropertyColumn Property="@(t => t.Title)" Title="Task">
             <ColumnOptions>
                 <div class="column-options-panel">
                     <label>Filter by title:</label>
@@ -18,7 +16,7 @@
             </ColumnOptions>
         </PropertyColumn>
 
-        <PropertyColumn Property="@(t => t.Priority)" Title="Priority" Sortable="true">
+        <PropertyColumn Property="@(t => t.Priority)" Title="Priority">
             <ColumnOptions>
                 <div class="column-options-panel">
                     <label>Filter by priority:</label>
@@ -126,7 +124,7 @@
             await taskGrid.HideColumnOptionsAsync();
     }
 
-    private string GetRowClass(TaskItem task)
+    private string GetRowCssClass(TaskItem task)
     {
         return task.IsCompleted ? "row-completed" : "row-pending";
     }

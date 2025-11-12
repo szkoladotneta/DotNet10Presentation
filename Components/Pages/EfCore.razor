@@ -162,46 +162,6 @@ var allBlogsIncludingDeleted = await context.Blogs
             },
             new Feature
             {
-                Title = "ExecuteUpdate Enhancements",
-                Description = "Support for regular lambda expressions (not just expression trees) in ExecuteUpdate, enabling dynamic property updates based on runtime conditions.",
-                Highlights = new List<string>
-                {
-                    "More flexible update logic with conditionals",
-                    "Single database roundtrip for complex updates",
-                    "Better performance than loading entities",
-                    "Cleaner code for dynamic update scenarios"
-                },
-                CodeSamples = new List<CodeSample>
-                {
-                    new CodeSample
-                    {
-                        Language = "csharp",
-                        Label = "Dynamic ExecuteUpdate",
-                        Code = @"// Dynamic updates with conditional logic
-await context.Blogs
-    .Where(b => b.Category == ""Technology"")
-    .ExecuteUpdateAsync(s =>
-    {
-        s.SetProperty(b => b.LastModified, DateTime.UtcNow);
-
-        if (shouldUpdateViews)
-        {
-            s.SetProperty(b => b.Views, b => b.Views + 1);
-        }
-
-        if (shouldResetRating)
-        {
-            s.SetProperty(b => b.Rating, 0);
-        }
-
-        return s;
-    });"
-                    }
-                },
-                IsNew = true
-            },
-            new Feature
-            {
                 Title = "LeftJoin and RightJoin Support",
                 Description = "Direct LINQ support for LEFT JOIN and RIGHT JOIN operations without complex GroupJoin workarounds.",
                 Highlights = new List<string>
@@ -321,48 +281,6 @@ var blogs = await context.Blogs
         UpperName = b.Name.ToUpper(),
         NameLength = b.Name.Length
     })
-    .ToListAsync();"
-                    }
-                },
-                IsNew = true
-            },
-            new Feature
-            {
-                Title = "HierarchyId Improvements",
-                Description = "Enhanced support for hierarchical data with HierarchyId type, including better querying and manipulation of tree structures.",
-                Highlights = new List<string>
-                {
-                    "Efficient tree structure queries",
-                    "Built-in hierarchical operations",
-                    "Better performance for organizational charts",
-                    "Native SQL Server HierarchyId support"
-                },
-                CodeSamples = new List<CodeSample>
-                {
-                    new CodeSample
-                    {
-                        Language = "csharp",
-                        Label = "HierarchyId Usage",
-                        Code = @"// Define hierarchical entity
-public class Category
-{
-    public int Id { get; set; }
-    public string Name { get; set; }
-    public HierarchyId Path { get; set; }
-}
-
-// Query hierarchical data
-var electronics = await context.Categories
-    .FirstAsync(c => c.Name == ""Electronics"");
-
-// Get all descendants
-var subCategories = await context.Categories
-    .Where(c => c.Path.IsDescendantOf(electronics.Path))
-    .ToListAsync();
-
-// Get direct children only
-var directChildren = await context.Categories
-    .Where(c => c.Path.GetAncestor(1) == electronics.Path)
     .ToListAsync();"
                     }
                 },

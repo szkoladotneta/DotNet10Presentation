@@ -18,14 +18,6 @@
         <div class="container">
             @if (features.Any())
             {
-                <div class="features-intro">
-                    <p class="intro-text">
-                        C# 14 brings powerful new features that enhance developer productivity,
-                        reduce boilerplate code, and improve performance. Try out each feature
-                        with the interactive code playgrounds below!
-                    </p>
-                </div>
-
                 @foreach (var feature in features)
                 {
                     <CSharpFeatureCard Feature="@feature" />

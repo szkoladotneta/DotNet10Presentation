@@ -1,0 +1,222 @@
+@page "/aspire"
+@using DotNet10Presentation.Models
+@using DotNet10Presentation.Components.Shared
+
+<PageTitle>Aspire - .NET 10 Revealed</PageTitle>
+
+<div class="section-page">
+    <div class="section-hero">
+        <div class="section-hero-content">
+            <img src="/images/aspire.png" alt=".NET Aspire" class="section-icon-large-img" />
+            <h1>.NET Aspire 13</h1>
+            <p>Cloud-native orchestration platform for polyglot applications</p>
+        </div>
+    </div>
+
+    <div class="section-content">
+        <div class="container">
+
+            @foreach (var feature in features)
+            {
+                <FeatureCard Feature="@feature" />
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Feature> features = new();
+
+    protected override void OnInitialized()
+    {
+        features = new List<Feature>
+        {
+            new Feature
+            {
+                Title = "Polyglot Platform Support",
+                Description = ".NET Aspire 13 expands beyond .NET to provide first-class support for Python and JavaScript applications. Build, run, debug, and deploy multi-language cloud-native applications from a unified platform.",
+                Highlights = new List<string>
+                {
+                    "First-class Python support with modules, scripts, and web apps",
+                    "Unified JavaScript application model with npm, yarn, pnpm",
+                    "Automatic Dockerfile generation for all languages",
+                    "Integrated debugging across .NET, Python, and JavaScript"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Add Python Application",
+                        Code = @"// AppHost/Program.cs
+var builder = DistributedApplication.CreateBuilder(args);
+
+// Add Python web application
+var pythonApi = builder.AddPythonApp(""python-api"", ""../python-api"", ""app.py"")
+    .WithHttpEndpoint(port: 5000)
+    .WithExternalHttpEndpoints();
+
+// Add .NET API that references Python service
+var apiService = builder.AddProject<Projects.ApiService>(""apiservice"")
+    .WithReference(pythonApi);
+
+builder.Build().Run();"
+                    },
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Add JavaScript Application",
+                        Code = @"// AppHost/Program.cs
+var builder = DistributedApplication.CreateBuilder(args);
+
+// Add Vite/React frontend
+var frontend = builder.AddJavaScriptApp(""frontend"", ""../frontend"")
+    .WithHttpEndpoint(port: 5173)
+    .WithEnvironment(""VITE_API_URL"", apiService.GetEndpoint(""http""));
+
+// Aspire detects package manager (npm, yarn, pnpm) automatically
+var apiService = builder.AddProject<Projects.ApiService>(""apiservice"");
+
+builder.Build().Run();"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Enhanced CLI Tooling",
+                Description = "New interactive commands for project initialization, curated starter templates, and improved update workflows. Streamlined developer experience from project creation to deployment.",
+                Highlights = new List<string>
+                {
+                    "aspire init - Interactive Aspire solution setup",
+                    "aspire new - Curated starter templates (Blazor & Minimal API, React & FastAPI, Empty AppHost)",
+                    "aspire update - Update packages with --self and --project options"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "bash",
+                        Label = "CLI Commands",
+                        Code = @"# Interactive Aspire solution setup
+aspire init
+
+# Interactive starter template menu
+aspire new
+# Shows menu:
+# > Blazor & Minimal API starter
+#   React (Vite) & FastAPI starter
+#   Empty AppHost
+
+# Update Aspire packages
+aspire update
+aspire update --self                           # Update CLI itself
+aspire update --project ./src/MyApp.AppHost    # Update specific project
+
+# Deploy application
+aspire deploy
+aspire deploy --clear-cache                    # Reset deployment state
+
+# Pipeline execution
+aspire do deploy                               # Complete deployment
+aspire do build                                # Build containers"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Dashboard Enhancements",
+                Description = "Improved observability dashboard with AI integration via MCP (Model Context Protocol), polyglot language icons, and enhanced health check visualization.",
+                Highlights = new List<string>
+                {
+                    "MCP server for AI-powered insights",
+                    "Language-specific icons for Python, JavaScript, .NET",
+                    "Health check last run time display",
+                    "Improved accent colors and theming"
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "Deployment Pipeline System",
+                Description = "New 'aspire do' pipeline system for building and deploying applications with state management, parallel execution, and Azure integration.",
+                Highlights = new List<string>
+                {
+                    "aspire do command for deployment workflows",
+                    "Parallel execution of deployment steps",
+                    "Azure tenant selection and configuration",
+                    "Azure App Service deployment enhancements"
+                },
+                CodeSamples = new List<CodeSample>
+                {
+                    new CodeSample
+                    {
+                        Language = "bash",
+                        Label = "Deploy to Azure",
+                        Code = @"# Deploy using aspire pipeline
+aspire do deploy
+
+# Deploy to specific Azure tenant
+aspire do deploy --tenant <tenant-id>
+
+# Build and publish container images
+aspire do build"
+                    },
+                    new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Configure Azure Deployment",
+                        Code = @"// AppHost/Program.cs
+var builder = DistributedApplication.CreateBuilder(args);
+
+var apiService = builder.AddProject<Projects.ApiService>(""apiservice"")
+    .PublishAsDockerFile();  // Generate Dockerfile for deployment
+
+var pythonApi = builder.AddPythonApp(""python-api"", ""../python-api"", ""app.py"")
+    .PublishAsDockerFile();
+
+builder.Build().Run();"
+                    }
+                },
+                IsNew = true
+            },
+            new Feature
+            {
+                Title = "VS Code Extension",
+                Description = "Official VS Code extension with project creation, debugging support, and integrated development experience for Aspire applications.",
+                Highlights = new List<string>
+                {
+                    "Project creation from VS Code",
+                    "Integrated debugging for all languages",
+                    "AppHost visualization",
+                    "Quick access to dashboard and resources"
+                },
+                IsNew = true
+            },
+                        new Feature
+            {
+                Title = "Single-file AppHost support with C# scripting syntax",
+                Description = "Aspire 13.0 introduces comprehensive support for single-file app hosts, allowing you to define your entire distributed application in a single .cs file without a project file.",
+                CodeSamples = new List<CodeSample>
+                {
+                                        new CodeSample
+                    {
+                        Language = "csharp",
+                        Label = "Single-File AppHost (apphost.cs)",
+                        Code = @"// apphost.cs - Single-file AppHost with C# scripting
+#:sdk Aspire.AppHost.Sdk@13.0.0
+#:package Aspire.Hosting.Redis@13.0.0
+
+var builder = DistributedApplication.CreateBuilder(args);
+var cache = builder.AddRedis(""cache"");
+builder.AddCSharpApp(""worker"", ""../worker/Program.cs"")
+    .WithReference(cache);
+builder.Build().Run();"
+                    }
+                },
+                IsNew = true
+            }
+        };
+    }
+}
